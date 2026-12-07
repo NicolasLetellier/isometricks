@@ -1,0 +1,29 @@
+# isometricks
+
+Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React App, plain CSS per component.
+
+## Commands
+- `npm start` · `npm test` (CRA default only) · `npm run build`
+- `npm run deploy` = build + push `build/` to `master` via gh-pages → **production**. Don't run unless asked.
+
+## Git
+- PRs target `develop`. `master` holds only the deployed build.
+- Branch and commit names: kebab-case descriptions.
+
+## Map (src/editor/)
+- `Editor.js`: all state and logic (active face, colours, erase, dialogs, undo/redo history of polygon stacks).
+- `gridUtils.js`: triangle geometry · `frame/`: SVG rendering · `toolbar/`: controls and dialogs
+- `colorUtils.js`: CSS colour validation and contrast · `downloadUtils.js`: SVG export
+- `public/info.html`: static info page.
+
+## Invariants (easy to break)
+- Face `points` strings are always "top vertex first, then clockwise". Duplicate and erase detection
+  compare these strings for **equality**, so never reformat or round them differently.
+- Grid height is entered in faces but stored in triangles: `faces*2+2`.
+- The SVG viewBox (in Frame and in the export) crops half a row at the top and the bottom. Keep both in sync.
+- Changing the grid dimensions resets the drawing history (useEffect in Editor).
+- Every new action while navigating history cuts off the forward history.
+
+## Maintaining this file
+When a change makes anything above false (new file, new invariant, changed workflow), update
+this file in the same change. Keep it short: only what isn't obvious from a quick look at the code.
