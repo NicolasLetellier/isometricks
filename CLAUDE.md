@@ -24,6 +24,17 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 - Changing the grid dimensions resets the drawing history (useEffect in Editor).
 - Every new action while navigating history cuts off the forward history.
 
+## Conventions
+- Function components with hooks; components are default exports, utils are named exports at file bottom.
+- State lives in `Editor.js` and is passed down as props + setters (no context/store).
+- Each component has a sibling `.css` file with the same name.
+- Plain JavaScript (no TypeScript); comments explain the "why" of geometry and history logic.
+
+## Boundaries
+- Ask before adding a dependency or upgrading React / react-scripts.
+- Never run `npm run deploy` or push to `master` unless explicitly asked.
+- Tests are minimal (only `App.test.js` smoke test); when changing geometry or history logic, prefer adding a focused test.
+
 ## Maintaining this file
 When a change makes anything above false (new file, new invariant, changed workflow), update
 this file in the same change. Keep it short: only what isn't obvious from a quick look at the code.
