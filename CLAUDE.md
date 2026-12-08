@@ -35,6 +35,15 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 - Never run `npm run deploy` or push to `master` unless explicitly asked.
 - Tests are minimal (only `App.test.js` smoke test); when changing geometry or history logic, prefer adding a focused test.
 
+## Docs & working files (all committed)
+- Spec of the feature in progress: `SPEC.md`.
+- Plan and task list: `tasks/plan.md`, `tasks/todo.md`. They are the handoff between sessions:
+  keep status, next task, verification results and open questions there, and read them (plus
+  `git status`) before resuming work.
+- Decisions (the why): `docs/decisions/NNNN-kebab-title.md`.
+- Create these only when first needed; don't add empty templates.
+- Done = `CI=true npm test` and `npm run build` pass, and the change is checked in the browser.
+
 ## Maintaining this file
 When a change makes anything above false (new file, new invariant, changed workflow), update
 this file in the same change. Keep it short: only what isn't obvious from a quick look at the code.
