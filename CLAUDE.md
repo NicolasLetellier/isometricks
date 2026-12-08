@@ -9,6 +9,8 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 ## Git
 - PRs target `develop`. `master` holds only the deployed build.
 - Branch and commit names: kebab-case descriptions.
+- Once a PR is merged, delete its branch locally and on GitHub (`git branch -D`: merges rewrite
+  commits), then check out `develop` and pull.
 
 ## Map (src/editor/)
 - `Editor.js`: all state and logic (active face, colours, erase, dialogs, undo/redo history of polygon stacks).
