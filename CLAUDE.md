@@ -36,6 +36,8 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 - Tests are minimal (only `App.test.js` smoke test); when changing geometry or history logic, prefer adding a focused test.
 
 ## Docs & working files (all committed)
+- Workflow: agent-skills plugin (enabled in `.claude/settings.json`); pick the skill for the task's
+  phase (spec → plan → build → test → review → ship).
 - Spec of the feature in progress: `SPEC.md`.
 - Plan and task list: `tasks/plan.md`, `tasks/todo.md`. They are the handoff between sessions:
   keep status, next task, verification results and open questions there, and read them (plus
