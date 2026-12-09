@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–5 done; Toolchain checkpoint reviewed (see plan.md).**
-Next task: Task 6.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–6 done; Toolchain checkpoint reviewed (see plan.md).**
+Next task: Task 7.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -123,25 +123,67 @@ below the exact steps for the user's deploy:
 - **rollback:** put back the noted commit on `master`. This is a force push to `master`, which
   needs the user's explicit approval at the time. Pages redeploys it in about a minute.
 
+### Deploy and rollback runbook (Task 7 copies this into the decision record)
+
+Deploy only when the user asks, from an up-to-date `develop` after this PR is merged.
+
+**Before deploying**
+1. Open `npm run preview` once in Safari or Firefox and run the sample drawing script on a freshly
+   loaded page: it must return `matchesReference: true`. All earlier checks were in Chrome. After
+   Task 7 the script is only in git history (this finds the commit that deleted it, whatever the
+   hashes after the merge):
+   `git show "$(git log -1 --format=%H --diff-filter=D -- tasks/baseline/sample-drawing.js)^:tasks/baseline/sample-drawing.js"`.
+2. `git switch develop && git pull`, then `npm ci`, `CI=true npm test`, `npm run build`.
+3. Check `cat build/CNAME` prints `isometricks.com`. Without it, the custom domain is lost.
+4. Note the commit that is live now: `git ls-remote origin refs/heads/master` (on 2026-12-09:
+   `f4d4f214e779f7cbb5beb6316e5e838283334ca1`, "Updates", 2022-11-08). This is the rollback target.
+
+**Deploy**
+5. `npm run deploy`. It rebuilds, then `gh-pages` 2.1.1 replaces everything on `master` with
+   `build/` (default `add: false`: the old `static/`, `service-worker.js`, `precache-manifest.*.js`
+   and `asset-manifest.json` are removed) and pushes a commit named "Updates". GitHub Pages
+   (legacy build from `master` `/`, custom domain `isometricks.com`, HTTPS enforced) republishes it
+   within a few minutes.
+
+**After deploying** (hard-reload: Pages caches `index.html` for about 10 minutes)
+6. https://isometricks.com loads the editor with no console errors and no 404s (look for
+   `/assets/index-*.js` and `/assets/index-*.css` in the network tab).
+7. https://isometricks.com/info.html loads, and its "Back to editor" link works.
+8. Draw something and download the SVG; the file opens. Optionally run the sample drawing script on
+   the live site: `matchesReference: true`.
+9. Settings → Pages still shows the custom domain `isometricks.com`.
+
+**Rollback** (if any of 6–9 fails)
+10. Put the noted commit back on `master`. This is a force push to the production branch, so it needs
+    the user's explicit go-ahead at the time:
+    `git fetch origin && git push --force-with-lease=master:<deployed commit> origin f4d4f214e779f7cbb5beb6316e5e838283334ca1:refs/heads/master`
+    (`<deployed commit>` is what `git ls-remote origin refs/heads/master` shows after the deploy;
+    the lease refuses the push if `master` moved again meanwhile.)
+11. Wait for Pages to republish (a few minutes) and repeat checks 6–9 on the old site. Expected
+    recovery time: about 5 minutes. Then find the cause on `develop` before deploying again.
+
 **Acceptance criteria:**
-- [ ] `build/CNAME` is `isometricks.com`, and `build/index.html` links hashed files under `/assets/`
-- [ ] The steps are written here, and the rollback command is checked against the remote's current state
+- [x] `build/CNAME` is `isometricks.com`, and `build/index.html` links hashed files under `/assets/`
+- [x] The steps are written here, and the rollback command is checked against the remote's current state
 
 **Verification:**
-- [ ] Serve `build/` with `npm run preview` once more and repeat the after-deploy checks locally
+- [x] Serve `build/` with `npm run preview` once more and repeat the after-deploy checks locally
 
 **Dependencies:** 5 · **Files:** `tasks/todo.md` · **Scope:** XS
 
 ## Task 7: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
 
 **Description:** Write `docs/decisions/0001-migrate-cra-to-vite.md` (why Vite, alternatives,
-consequences including the approved browser targets, Verification results copied from this file). Update `CLAUDE.md` with the commands
+consequences including the approved browser targets, Verification results and the deploy and
+rollback runbook copied from this file, since the deploy happens after this file is deleted). Update `CLAUDE.md` with the commands
 (`preview`, Vitest), "Create React App" → Vite, the `index.html` location, `.jsx` files and the Node
 version. Update README's "Under the hood" section, which links to CRA. Then delete
 `tasks/plan.md`, `tasks/todo.md` and `tasks/baseline/`, as CLAUDE.md requires for a finished plan.
 
 **Acceptance criteria:**
-- [ ] The decision record exists and covers each decision in the plan's "Architecture Decisions"
+- [ ] The decision record exists, covers each decision in the plan's "Architecture Decisions" and
+      contains the deploy and rollback runbook from Task 6
+- [ ] `tasks/backlog.md`: drop "check Enforce HTTPS" from the hardening line (already on, Task 6)
 - [ ] No mention of CRA or `react-scripts` is left in the docs, except in the decision record's history
 - [ ] `tasks/plan.md`, `tasks/todo.md` and `tasks/baseline/` are deleted in the final commit of the PR
 
@@ -242,6 +284,24 @@ Two commits: the build switch, then the service worker removal.
   fallback test.
 - `CLAUDE.md` "Tests are minimal" line updated to list the new test.
 - The user confirmed `npm test` watches in a terminal (open item from Task 3).
+
+### Task 6 (2026-12-09)
+- `origin/master` is `f4d4f214e779f7cbb5beb6316e5e838283334ca1` ("Updates", 2022-11-08), same via
+  `git ls-remote`. GitHub Pages API: legacy build from `master` `/`, `cname` `isometricks.com`,
+  `https_enforced: true`, status `built`.
+- `npm run build`: same hashed file names as the Task 4 build checked in Chrome
+  (`index-DuC7jmGk.js`, `index--PyzmxXA.css`), so the bundle is byte-identical to that build.
+  `build/CNAME` = `isometricks.com`.
+- Compared with `master`, the deploy removes `asset-manifest.json`, `precache-manifest.*.js`,
+  `service-worker.js` and `static/`, and adds `assets/` (gh-pages 2.1.1 default `add: false`, read
+  in `node_modules/gh-pages/lib/index.js`).
+- `npm run preview`: all 18 URLs referenced by `index.html`, `info.html` and `manifest.json`
+  (plus `/`, `/info.html`, `/CNAME`) return 200.
+- Rollback command checked with `git push --dry-run --force-with-lease=master origin
+  f4d4f214…:refs/heads/master`: authenticates, "Everything up-to-date" (no-op today, since `master`
+  is at that commit). The commit exists locally.
+- Found while writing the runbook: Task 7 deletes this file before the deploy happens, so the
+  runbook must move into the decision record (added to Task 7).
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
