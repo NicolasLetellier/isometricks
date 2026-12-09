@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–2 done.**
-Next task: Task 3.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–3 done.**
+Next task: Task 4.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -48,23 +48,24 @@ utility `.js` files stay as they are.
 
 ## Task 3: Replace Jest (CRA) with Vitest
 
-**Description:** Add `vite`, `@vitejs/plugin-react`, `vitest` and `jsdom`. Create `vite.config.js`
-with `react({ jsxRuntime: 'classic' })` and `test: { environment: 'jsdom', globals: true }`. Set the
-script to `test: vitest`. CRA still runs `start` and `build`. Keep `App.test.jsx` unchanged if
-possible.
+**Description:** Add `vite`, `vitest` and `jsdom`. Create `vite.config.mjs` with
+`oxc: { jsx: { runtime: 'classic' } }` and `test: { environment: 'jsdom', globals: true }`. Set the
+script to `test: vitest`. CRA still runs `start` and `build`. Keep `App.test.jsx` unchanged.
+(`@vitejs/plugin-react` moved to Task 4, see Verification results.)
 
 **Acceptance criteria:**
-- [ ] `CI=true npm test` runs once and passes, and `npm test` watches locally
-- [ ] `npm start` and `npm run build` still work on CRA
+- [x] `CI=true npm test` runs once and passes. Watch mode in a terminal not checked (see results).
+- [x] `npm start` and `npm run build` still work on CRA
 
 **Verification:**
-- [ ] Break `App` on purpose, check that the test fails, then revert
+- [x] Break `App` on purpose, check that the test fails, then revert
 
-**Dependencies:** 2 · **Files:** `package.json`, `package-lock.json`, `vite.config.js` · **Scope:** S
+**Dependencies:** 2 · **Files:** `package.json`, `package-lock.json`, `vite.config.mjs` · **Scope:** S
 
 ## Task 4: Replace CRA with Vite for dev and build
 
-**Description:** Remove `react-scripts`. In `vite.config.js`, add `build.outDir: 'build'`. Move
+**Description:** Remove `react-scripts` and add `@vitejs/plugin-react`. In `vite.config.mjs`,
+replace the `oxc.jsx` setting with `react({ jsxRuntime: 'classic' })` and add `build.outDir: 'build'`. Move
 `public/index.html` to the repo root, drop `%PUBLIC_URL%` and CRA's comments, and add
 `<script type="module" src="/src/index.jsx">`. Scripts: `start: vite`, `build: vite build`,
 `preview: vite preview`. Delete `src/serviceWorker.js` and its import and call in `index.jsx`.
@@ -77,11 +78,11 @@ Remove `eslintConfig` and `browserslist` from `package.json` and add `"engines":
 
 **Verification:**
 - [ ] `npm run build && npm run preview`, then compare against the Task 1 screenshots, including `close.svg` in the dropdowns
-- [ ] Run `tasks/baseline/sample-drawing.js` in a freshly loaded page and save the returned `svgText`.
-      `diff` against `tasks/baseline/reference.svg` shows nothing.
+- [ ] Run `tasks/baseline/sample-drawing.js` in a freshly loaded page: it returns
+      `matchesReference: true` (same SHA-256 as `tasks/baseline/reference.svg`).
 - [ ] `CI=true npm test` still passes
 
-**Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.js`, `index.html`
+**Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.mjs`, `index.html`
 (moved), `src/index.jsx`, `src/serviceWorker.js` (deleted) · **Scope:** M
 
 ### Checkpoint: Toolchain. See plan.md. Review with the user before Task 5.
@@ -150,6 +151,26 @@ version. Update README's "Under the hood" section, which links to CRA. Then dele
 - `CI=true npm test`: 1 passed (`src/App.test.jsx`). `npm run build` (with the OpenSSL workaround) succeeds.
 - Browser: sample drawing script on the served build gives an export identical to
   `tasks/baseline/reference.svg` (`diff` empty). No console errors. Screenshot matches the baseline.
+
+### Task 3 (2026-12-09)
+- **Deviation:** `npm install -D @vitejs/plugin-react` fails with ERESOLVE. Its optional peer
+  `@rolldown/plugin-babel` wants `@babel/core` ^7.29, and `react-scripts` 3.4.1 pins an older one.
+  Rather than `--legacy-peer-deps`, the plugin moves to Task 4 (after `react-scripts` is removed).
+  Vite 8 compiles `.jsx` itself; the classic runtime is set with `oxc: { jsx: { runtime: 'classic' } }`
+  (option checked in rolldown's types).
+- Installed `vite` ^8.4.2, `vitest` ^5.1.2, `jsdom` ^31.0.1. npm converted `package-lock.json` from
+  lockfile v1 to v3 (one-time) and changed 9 existing packages, so CRA was re-checked below.
+- Config is `vite.config.mjs`: as `.js` in a CommonJS package, Vite warned that ESM config is
+  unsupported by its future native config loader.
+- `CI=true npm test`: 1 passed, no warnings. Breaking `App` on purpose makes it fail
+  (`ReferenceError`); reverted.
+- Watch mode not checked: Vitest also skips watch when stdin isn't a TTY, as in the agent's shell.
+  Check `npm test` once in a terminal.
+- CRA still works: `npm run build` compiles; served build gives `matchesReference: true` with the
+  sample drawing. `npm start` compiles and serves the app (in a non-interactive shell CRA 3.4.1
+  needs `CI=true`, or its dev server exits as stdin closes).
+- `tasks/baseline/sample-drawing.js` now returns the export's SHA-256 and `matchesReference`, so
+  comparisons don't depend on copying the SVG text by hand.
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
