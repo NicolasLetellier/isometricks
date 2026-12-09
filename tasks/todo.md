@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Task 1 done.**
-Next task: Task 2.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–2 done.**
+Next task: Task 3.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -38,11 +38,11 @@ Save the screenshots and SVG in the scratchpad, not in the repo.
 utility `.js` files stay as they are.
 
 **Acceptance criteria:**
-- [ ] No `.js` file under `src/` contains JSX
-- [ ] CRA still builds and tests pass (CRA resolves `.jsx`)
+- [x] No `.js` file under `src/` contains JSX
+- [x] CRA still builds and tests pass (CRA resolves `.jsx`)
 
 **Verification:**
-- [ ] `CI=true npm test` · `npm run build` · the app loads
+- [x] `CI=true npm test` · `npm run build` · the app loads
 
 **Dependencies:** 1 · **Files:** the 10 renames · **Scope:** S (mechanical)
 
@@ -142,6 +142,14 @@ version. Update README's "Under the hood" section, which links to CRA. Then dele
 - **Reference export:** `tasks/baseline/reference.svg` (872 bytes, sha256 `0054afeb…a02899a`).
 - **Screenshots** (session scratchpad only; regenerate from the CRA build on `develop` if lost):
   editor with the sample drawing, palette dropdown, info page.
+
+### Task 2 (2026-12-09)
+- 10 files renamed with `git mv`; no import changed. No `.js` file under `src/` contains JSX
+  (`downloadUtils.js` only has SVG in template strings).
+- `CLAUDE.md` updated in the same commit: it named `Editor.js` and `App.test.js`.
+- `CI=true npm test`: 1 passed (`src/App.test.jsx`). `npm run build` (with the OpenSSL workaround) succeeds.
+- Browser: sample drawing script on the served build gives an export identical to
+  `tasks/baseline/reference.svg` (`diff` empty). No console errors. Screenshot matches the baseline.
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
