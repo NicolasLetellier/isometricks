@@ -3,8 +3,13 @@
 Future work, one line each, no plan yet. To start an item: write `SPEC.md` if needed, then
 `tasks/plan.md` and `tasks/todo.md`, and remove the line from here.
 
-- Upgrade React 16 → 18/19 (after the Vite migration; `ReactDOM.render` → `createRoot`)
+- Upgrade React 16 → 18/19 (after the Vite migration; `ReactDOM.render` → `createRoot`; switch to the automatic JSX runtime and drop the classic-runtime settings in `vite.config.mjs`, which also ends the `react/jsx-runtime` warnings at dev start)
 - Add ESLint (CRA linted during dev; Vite doesn't)
-- Upgrade `gh-pages` 2.1.1 → 6.x (deploy tool; then close the stale Dependabot branch `dependabot/npm_and_yarn/gh-pages-5.0.0`)
-- Triage the Dependabot alerts that remain after the Vite migration
+- Upgrade `gh-pages` 2.1.1 → 6.x and move it to `devDependencies` (deploy tool; source of all 8 `npm audit` findings left after the Vite migration; then close the stale Dependabot branch `dependabot/npm_and_yarn/gh-pages-5.0.0`)
+- Re-check the Dependabot alerts once the Vite migration and the `gh-pages` upgrade are merged
 - Consider deploying with a GitHub Actions workflow instead of `gh-pages` → `master` (changes the repo's Pages settings)
+- Add focused tests for geometry and history (exact face `points` strings, half-faces at grid edges, `calculateGridDimensions`, Frame and export viewBox in sync, duplicate face replaced, erase, undo/redo cutting forward history, grid change resetting history, face recolouring, `colorUtils`), no new dependency needed
+- Add CI on pull requests (GitHub Actions: `npm ci`, `CI=true npm test`, `npm run build`; nothing checks PRs today)
+- Harden the static site: Content-Security-Policy meta tag (possible since the Vite build has no inline script), check "Enforce HTTPS" in the Pages settings, escape attribute values in the SVG export (defense in depth; colours are already validated)
+- Tidy CRA leftovers: `.gitignore` entries (`.pnp`, `.env.*`, CRA comment), unused `homepage` in `package.json`, an `.nvmrc` for Node 22, blank line before `<!DOCTYPE>` and mixed absolute/relative paths in `index.html`
+- Audit accessibility (never checked; keyboard use of the toolbar and dialogs, contrast, labels)
