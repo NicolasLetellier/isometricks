@@ -80,12 +80,12 @@ New dev dependencies (CLAUDE.md requires approval): `vite`, `@vitejs/plugin-reac
 
 ### Phase 2: Switch the toolchain
 - [x] Task 3: Replace Jest (CRA) with Vitest
-- [ ] Task 4: Replace CRA with Vite for dev and build
+- [x] Task 4: Replace CRA with Vite for dev and build
 
 ### Checkpoint: Toolchain
-- [ ] `npm start`, `npm run build`, `npm run preview`, `CI=true npm test` all pass
-- [ ] The built site matches the baseline screenshots. The same drawing exports an SVG identical
-      to the reference (`diff` shows nothing). `build/` contains everything from `public/`.
+- [x] `npm start`, `npm run build`, `npm run preview`, `CI=true npm test` all pass
+- [x] The built site matches the baseline screenshots. The same drawing exports an SVG identical
+      to the reference (same SHA-256). `build/` contains everything from `public/`.
 - [ ] Human review before the deploy preparation
 
 ### Phase 3: Deploy preparation and wrap-up

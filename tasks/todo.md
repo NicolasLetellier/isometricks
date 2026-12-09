@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–3 done.**
-Next task: Task 4.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–4 done; Toolchain checkpoint waiting for the user's review.**
+Next task: Task 5 (after the review).
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -72,15 +72,15 @@ replace the `oxc.jsx` setting with `react({ jsxRuntime: 'classic' })` and add `b
 Remove `eslintConfig` and `browserslist` from `package.json` and add `"engines": {"node": ">=22.12"}`.
 
 **Acceptance criteria:**
-- [ ] `npm start` serves the app with hot reload, and `npm run build` writes `build/`
-- [ ] No `react-scripts`, `process.env` or `%PUBLIC_URL%` is left in `src/` or `index.html`
-- [ ] `build/` contains everything from `public/` (CNAME, info.html, info.css, SVGs, logos, manifest)
+- [x] `npm start` serves the app with hot reload, and `npm run build` writes `build/`
+- [x] No `react-scripts`, `process.env` or `%PUBLIC_URL%` is left in `src/` or `index.html`
+- [x] `build/` contains everything from `public/` (CNAME, info.html, info.css, SVGs, logos, manifest)
 
 **Verification:**
-- [ ] `npm run build && npm run preview`, then compare against the Task 1 screenshots, including `close.svg` in the dropdowns
-- [ ] Run `tasks/baseline/sample-drawing.js` in a freshly loaded page: it returns
+- [x] `npm run build && npm run preview`, then compare against the Task 1 screenshots, including `close.svg` in the dropdowns
+- [x] Run `tasks/baseline/sample-drawing.js` in a freshly loaded page: it returns
       `matchesReference: true` (same SHA-256 as `tasks/baseline/reference.svg`).
-- [ ] `CI=true npm test` still passes
+- [x] `CI=true npm test` still passes
 
 **Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.mjs`, `index.html`
 (moved), `src/index.jsx`, `src/serviceWorker.js` (deleted) · **Scope:** M
@@ -171,6 +171,38 @@ version. Update README's "Under the hood" section, which links to CRA. Then dele
   needs `CI=true`, or its dev server exits as stdin closes).
 - `tasks/baseline/sample-drawing.js` now returns the export's SHA-256 and `matchesReference`, so
   comparisons don't depend on copying the SVG text by hand.
+
+### Task 4 (2026-12-09)
+Two commits: the build switch, then the service worker removal.
+- `react-scripts` removed (1569 packages), `@vitejs/plugin-react` ^6.3.1 added. `package.json`:
+  scripts `start: vite`, `build: vite build`, `preview: vite preview`; `eject`, `eslintConfig` and
+  `browserslist` removed; `"engines": {"node": ">=22.12"}` added. `homepage` kept (harmless metadata).
+- `public/index.html` → `index.html`: `%PUBLIC_URL%/manifest.json` → `/manifest.json`, CRA's template
+  comments removed, `<script type="module" src="/src/index.jsx">` added.
+- **Fix found in the browser check:** with `react({ jsxRuntime: 'classic' })` the dev server's
+  dependency scan still used the automatic runtime, failed on `react/jsx-dev-runtime` and skipped
+  pre-bundling (read in the plugin's code: classic mode sets `oxc.jsx` but not
+  `optimizeDeps.rolldownOptions`). Fixed with `optimizeDeps.rolldownOptions.transform.jsx.runtime:
+  'classic'` in `vite.config.mjs`.
+- **Known warnings, harmless:** at dev start Vite prints *Failed to resolve dependency:
+  react/jsx-runtime* and *react/jsx-dev-runtime, present in client 'optimizeDeps.include'*. The
+  plugin always lists them for pre-bundling; React 16.10 doesn't have them, so Vite skips them.
+  They go away with the React upgrade (backlog).
+- `npm run build`: no OpenSSL workaround needed, built in under 1 s. `build/` has every `public/`
+  file byte-identical (`cmp`), `CNAME` = `isometricks.com`, `index.html` links
+  `/assets/index-*.js` and `/assets/index-*.css`; `close.svg` is inlined as a data URI.
+- `CI=true npm test`: 1 passed.
+- `npm run preview`, checked in Chrome: no console messages; sample drawing `matchesReference: true`;
+  editor, palette dropdown (with `close.svg`) and info page match the baseline screenshots (the grid
+  is larger only because the browser window was taller: the frame fills the window height).
+- `npm start` (Vite dev server), checked in Chrome: only Vite's connection messages; sample drawing
+  `matchesReference: true`; hot reload works for CSS (style changed with the drawing kept) and for
+  a component edit (React Fast Refresh, drawing kept). Test edits reverted.
+- After deleting `src/serviceWorker.js`: no `process.env`, `PUBLIC_URL`, `react-scripts` or
+  `serviceWorker` left in `src/`, `index.html`, `vite.config.mjs` or `package.json`; rebuild, tests
+  and the preview's sample drawing check pass again.
+- `CLAUDE.md` updated in the build-switch commit: Vite instead of CRA, `npm run preview`,
+  "upgrading React / Vite".
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
