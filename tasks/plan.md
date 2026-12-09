@@ -89,7 +89,7 @@ New dev dependencies (CLAUDE.md requires approval): `vite`, `@vitejs/plugin-reac
 - [x] Human review before the deploy preparation
 
 ### Phase 3: Automated export check, deploy preparation and wrap-up
-- [ ] Task 5: Turn the reference export into a Vitest test
+- [x] Task 5: Turn the reference export into a Vitest test
 - [ ] Task 6: Check the deploy output and write the deploy and rollback steps
 - [ ] Task 7: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
 

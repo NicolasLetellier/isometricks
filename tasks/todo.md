@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–4 done; Toolchain checkpoint reviewed (see plan.md).**
-Next task: Task 5.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–5 done; Toolchain checkpoint reviewed (see plan.md).**
+Next task: Task 6.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -96,15 +96,15 @@ polygons from `tasks/baseline/reference.svg` (points and fills copied verbatim),
 passed to `saveAs` and compare it with the reference text inlined in the test. No new dependency.
 
 **Acceptance criteria:**
-- [ ] The test asserts the exported text equals the 872-byte reference exactly, the Blob type is
+- [x] The test asserts the exported text equals the 872-byte reference exactly, the Blob type is
       `image/svg+xml` and the file name is `isometricks.svg`
-- [ ] A second test asserts the white background fallback when no background colour is given
-- [ ] One assertion checks that the real `saveAs` import from `file-saver` is a function (the mock
+- [x] A second test asserts the white background fallback when no background colour is given
+- [x] One assertion checks that the real `saveAs` import from `file-saver` is a function (the mock
       would otherwise hide a broken CommonJS import)
 
 **Verification:**
-- [ ] `CI=true npm test` passes
-- [ ] Repeat the test engineer's two mutations (a broken `file-saver` import and a shifted export
+- [x] `CI=true npm test` passes
+- [x] Repeat the test engineer's two mutations (a broken `file-saver` import and a shifted export
       viewBox in `downloadUtils.js`): each must now fail the suite; restore the file afterwards
 
 **Dependencies:** 4 · **Files:** `src/editor/downloadUtils.test.js` · **Scope:** S
@@ -118,7 +118,8 @@ below the exact steps for the user's deploy:
 - **deploy:** `npm run deploy`
 - **after:** the home page loads, `/info.html` loads, there are no 404s in the console, the SVG downloads
 - **for the user, before deploying:** load `npm run preview` once in Safari or Firefox and run the
-  sample drawing (all checks so far were in Chrome), and check that `npm test` watches in a terminal
+  sample drawing (all checks so far were in Chrome). (`npm test` watching in a terminal: confirmed
+  by the user on 2026-12-09.)
 - **rollback:** put back the noted commit on `master`. This is a force push to `master`, which
   needs the user's explicit approval at the time. Pages redeploys it in about a minute.
 
@@ -228,6 +229,19 @@ Two commits: the build switch, then the service worker removal.
   and the preview's sample drawing check pass again.
 - `CLAUDE.md` updated in the build-switch commit: Vite instead of CRA, `npm run preview`,
   "upgrading React / Vite".
+
+### Task 5 (2026-12-09)
+- `src/editor/downloadUtils.test.js`: 3 tests (exact sample export with type and file name, white
+  background fallback, real `file-saver` exports `saveAs`). `CI=true npm test`: 2 files, 4 tests
+  passed.
+- The test's expected text, evaluated outside Vitest, is identical to `tasks/baseline/reference.svg`
+  (872 bytes, sha256 `0054afeb…`).
+- Mutations of `downloadUtils.js`, each restored from a copy afterwards (`git diff` empty):
+  `import { saveAsX as saveAs }` fails both export tests; viewBox `y` shifted from half an edge
+  to a full edge fails the exact-export test; default background `'transparent'` fails the
+  fallback test.
+- `CLAUDE.md` "Tests are minimal" line updated to list the new test.
+- The user confirmed `npm test` watches in a terminal (open item from Task 3).
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
