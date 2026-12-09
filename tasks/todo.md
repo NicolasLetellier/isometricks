@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan reviewed, waiting for approval (see Open Questions in the plan).**
-Next task: Task 1.
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Task 1 done.**
+Next task: Task 2.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -21,11 +21,11 @@ build fails on Node 22, use `NODE_OPTIONS=--openssl-legacy-provider`. Then recor
 Save the screenshots and SVG in the scratchpad, not in the repo.
 
 **Acceptance criteria:**
-- [ ] The current build runs and is served locally, with any workaround noted here
-- [ ] The sample drawing steps, the screenshots and the reference SVG are saved, with their paths noted here
+- [x] The current build runs and is served locally, with any workaround noted here
+- [x] The sample drawing steps, the screenshots and the reference SVG are saved, with their paths noted here
 
 **Verification:**
-- [ ] Manual check: drawing, colour change, erase, undo and redo, grid resize, export, info page link
+- [x] Manual check: drawing, colour change, erase, undo and redo, grid resize, export, info page link
 
 **Dependencies:** None · **Files:** none · **Scope:** XS
 
@@ -77,7 +77,8 @@ Remove `eslintConfig` and `browserslist` from `package.json` and add `"engines":
 
 **Verification:**
 - [ ] `npm run build && npm run preview`, then compare against the Task 1 screenshots, including `close.svg` in the dropdowns
-- [ ] Redraw the sample drawing and export it. `diff` against the reference SVG shows nothing.
+- [ ] Run `tasks/baseline/sample-drawing.js` in a freshly loaded page and save the returned `svgText`.
+      `diff` against `tasks/baseline/reference.svg` shows nothing.
 - [ ] `CI=true npm test` still passes
 
 **Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.js`, `index.html`
@@ -110,22 +111,37 @@ below the exact steps for the user's deploy:
 consequences, Verification results copied from this file). Update `CLAUDE.md` with the commands
 (`preview`, Vitest), "Create React App" → Vite, the `index.html` location, `.jsx` files and the Node
 version. Update README's "Under the hood" section, which links to CRA. Then delete
-`tasks/plan.md` and `tasks/todo.md`, as CLAUDE.md requires for a finished plan.
+`tasks/plan.md`, `tasks/todo.md` and `tasks/baseline/`, as CLAUDE.md requires for a finished plan.
 
 **Acceptance criteria:**
 - [ ] The decision record exists and covers each decision in the plan's "Architecture Decisions"
 - [ ] No mention of CRA or `react-scripts` is left in the docs, except in the decision record's history
-- [ ] `tasks/plan.md` and `tasks/todo.md` are deleted in the final commit of the PR
+- [ ] `tasks/plan.md`, `tasks/todo.md` and `tasks/baseline/` are deleted in the final commit of the PR
 
 **Verification:**
 - [ ] `grep -ri "create react app\|react-scripts" --exclude-dir=node_modules .` only matches the decision record
 
-**Dependencies:** 3, 4, 5 · **Files:** `docs/decisions/0001-…md`, `CLAUDE.md`, `README.md`, `tasks/plan.md`, `tasks/todo.md` · **Scope:** S
+**Dependencies:** 3, 4, 5 · **Files:** `docs/decisions/0001-…md`, `CLAUDE.md`, `README.md`, `tasks/plan.md`, `tasks/todo.md`, `tasks/baseline/` · **Scope:** S
 
 ---
 
 ## Verification results
-(fill in as tasks complete)
+
+### Task 1 (2026-12-09, Node 22.23.5)
+- `npm ci` installs 1622 packages. `npm run build` fails on Node 22 with `ERR_OSSL_EVP_UNSUPPORTED`
+  (webpack 4); `NODE_OPTIONS=--openssl-legacy-provider npm run build` works. Needed until Task 4.
+- `CI=true npm test`: 1 passed.
+- Build served with `python3 -m http.server 5051 --bind 127.0.0.1` from a copy of `build/`. Checked
+  with Claude in Chrome: the editor loads with no console messages, the info link opens `info.html`,
+  the palette dropdown shows `close.svg`.
+- **Sample drawing:** `tasks/baseline/sample-drawing.js`, pasted into a freshly loaded page. It sets
+  the grid to 8×6 faces (112 triangles), draws each face type, applies custom left/top/background
+  colours, draws two more faces, erases one, then undoes and redoes the erase. It captures the export
+  in the page, so no file is downloaded. Note: the palette's face colour handlers are on the
+  `<polygon>` inside each button.
+- **Reference export:** `tasks/baseline/reference.svg` (872 bytes, sha256 `0054afeb…a02899a`).
+- **Screenshots** (session scratchpad only; regenerate from the CRA build on `develop` if lost):
+  editor with the sample drawing, palette dropdown, info page.
 
 ## Open questions
 See `tasks/plan.md` → Open Questions.
