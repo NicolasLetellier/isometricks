@@ -1,7 +1,7 @@
 # Todo: migrate CRA → Vite
 
-Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–4 done; Toolchain checkpoint waiting for the user's review.**
-Next task: Task 5 (after the review).
+Plan: `tasks/plan.md`. Status: **plan approved 2026-12-09; Tasks 1–4 done; Toolchain checkpoint reviewed (see plan.md).**
+Next task: Task 5.
 
 Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
 browser (with Claude in Chrome, against the Task 1 baseline).
@@ -85,15 +85,40 @@ Remove `eslintConfig` and `browserslist` from `package.json` and add `"engines":
 **Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.mjs`, `index.html`
 (moved), `src/index.jsx`, `src/serviceWorker.js` (deleted) · **Scope:** M
 
-### Checkpoint: Toolchain. See plan.md. Review with the user before Task 5.
+### Checkpoint: Toolchain. See plan.md. Reviewed with the user on 2026-12-09.
 
-## Task 5: Check the deploy output and write the deploy and rollback steps
+## Task 5: Turn the reference export into a Vitest test
+
+**Description:** Add `src/editor/downloadUtils.test.js`, so the export check survives the deletion
+of `tasks/baseline/` in Task 7. Mock `file-saver`'s `saveAs` with `vi.mock`, call `buildAndSave`
+with the reference drawing's grid (8×6 faces = 8×14 triangles), the `gold` background and the 4
+polygons from `tasks/baseline/reference.svg` (points and fills copied verbatim), read the Blob
+passed to `saveAs` and compare it with the reference text inlined in the test. No new dependency.
+
+**Acceptance criteria:**
+- [ ] The test asserts the exported text equals the 872-byte reference exactly, the Blob type is
+      `image/svg+xml` and the file name is `isometricks.svg`
+- [ ] A second test asserts the white background fallback when no background colour is given
+- [ ] One assertion checks that the real `saveAs` import from `file-saver` is a function (the mock
+      would otherwise hide a broken CommonJS import)
+
+**Verification:**
+- [ ] `CI=true npm test` passes
+- [ ] Repeat the test engineer's two mutations (a broken `file-saver` import and a shifted export
+      viewBox in `downloadUtils.js`): each must now fail the suite; restore the file afterwards
+
+**Dependencies:** 4 · **Files:** `src/editor/downloadUtils.test.js` · **Scope:** S
+
+
+## Task 6: Check the deploy output and write the deploy and rollback steps
 
 **Description:** Don't deploy and don't push to `master`. Check the build output, then write
 below the exact steps for the user's deploy:
 - **before:** note the current `origin/master` commit (`f4d4f21` on 2026-12-09) and check `build/CNAME`
 - **deploy:** `npm run deploy`
 - **after:** the home page loads, `/info.html` loads, there are no 404s in the console, the SVG downloads
+- **for the user, before deploying:** load `npm run preview` once in Safari or Firefox and run the
+  sample drawing (all checks so far were in Chrome), and check that `npm test` watches in a terminal
 - **rollback:** put back the noted commit on `master`. This is a force push to `master`, which
   needs the user's explicit approval at the time. Pages redeploys it in about a minute.
 
@@ -104,12 +129,12 @@ below the exact steps for the user's deploy:
 **Verification:**
 - [ ] Serve `build/` with `npm run preview` once more and repeat the after-deploy checks locally
 
-**Dependencies:** 4 · **Files:** `tasks/todo.md` · **Scope:** XS
+**Dependencies:** 5 · **Files:** `tasks/todo.md` · **Scope:** XS
 
-## Task 6: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
+## Task 7: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
 
 **Description:** Write `docs/decisions/0001-migrate-cra-to-vite.md` (why Vite, alternatives,
-consequences, Verification results copied from this file). Update `CLAUDE.md` with the commands
+consequences including the approved browser targets, Verification results copied from this file). Update `CLAUDE.md` with the commands
 (`preview`, Vitest), "Create React App" → Vite, the `index.html` location, `.jsx` files and the Node
 version. Update README's "Under the hood" section, which links to CRA. Then delete
 `tasks/plan.md`, `tasks/todo.md` and `tasks/baseline/`, as CLAUDE.md requires for a finished plan.
@@ -122,7 +147,7 @@ version. Update README's "Under the hood" section, which links to CRA. Then dele
 **Verification:**
 - [ ] `grep -ri "create react app\|react-scripts" --exclude-dir=node_modules .` only matches the decision record
 
-**Dependencies:** 3, 4, 5 · **Files:** `docs/decisions/0001-…md`, `CLAUDE.md`, `README.md`, `tasks/plan.md`, `tasks/todo.md`, `tasks/baseline/` · **Scope:** S
+**Dependencies:** 5, 6 · **Files:** `docs/decisions/0001-…md`, `CLAUDE.md`, `README.md`, `tasks/plan.md`, `tasks/todo.md`, `tasks/baseline/` · **Scope:** S
 
 ---
 
