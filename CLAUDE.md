@@ -1,9 +1,9 @@
 # isometricks
 
-Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React App, plain CSS per component.
+Browser isometric drawing tool (isometricks.com). React 16 hooks, Vite (Node ≥ 22.12), plain CSS per component.
 
 ## Commands
-- `npm start` · `npm test` (Vitest + jsdom; `CI=true` runs once) · `npm run build`
+- `npm start` (Vite dev server) · `npm test` (Vitest + jsdom; `CI=true` runs once) · `npm run build` · `npm run preview`
 - `npm run deploy` = build + push `build/` to `master` via gh-pages → **production**. Don't run unless asked.
 
 ## Git
@@ -33,7 +33,7 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 - Plain JavaScript (no TypeScript); comments explain the "why" of geometry and history logic.
 
 ## Boundaries
-- Ask before adding a dependency or upgrading React / react-scripts.
+- Ask before adding a dependency or upgrading React / Vite.
 - Never run `npm run deploy` or push to `master` unless explicitly asked.
 - Tests are minimal (only `App.test.jsx` smoke test); when changing geometry or history logic, prefer adding a focused test.
 
