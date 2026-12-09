@@ -38,15 +38,20 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 - Tests are minimal (only `App.test.js` smoke test); when changing geometry or history logic, prefer adding a focused test.
 
 ## Docs & working files (all committed)
-- Workflow: agent-skills plugin (enabled in `.claude/settings.json`); pick the skill for the task's
-  phase (spec → plan → build → test → review → ship).
+- Workflow: agent-skills plugin (enabled in `.claude/settings.json`). **Every session must first
+  load the `using-agent-skills` skill** (a SessionStart hook in `.claude/settings.json` reminds), then pick the skill for the task's phase
+  (spec → plan → build → test → review → ship).
 - Spec of the feature in progress: `SPEC.md`.
-- Plan and task list: `tasks/plan.md`, `tasks/todo.md`. They are the handoff between sessions:
-  keep status, next task, verification results and open questions there, and read them (plus
-  `git status`) before resuming work.
+- Plan and task list: `tasks/plan.md`, `tasks/todo.md`, for the **one** piece of work in progress.
+  They are the handoff between sessions: keep status, next task, verification results and open
+  questions there, and read them (plus `git status`) before resuming work.
+- Future work: `tasks/backlog.md`, one line per item, no plan until it's started.
 - Decisions (the why): `docs/decisions/NNNN-kebab-title.md`.
 - Create these only when first needed; don't add empty templates.
-- Done = `CI=true npm test` and `npm run build` pass, and the change is checked in the browser.
+- Done (each change) = `CI=true npm test` and `npm run build` pass, and the change is checked in the browser.
+- Done (a whole plan) = its final PR also writes or updates the decision record(s) for the choices
+  made, deletes `SPEC.md`, `tasks/plan.md` and `tasks/todo.md` (git history keeps them), and removes
+  the item from the backlog. Every plan's last task is this wrap-up.
 
 ## Maintaining this file
 When a change makes anything above false (new file, new invariant, changed workflow), update
