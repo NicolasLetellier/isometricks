@@ -124,7 +124,7 @@ on Tasks 1–4: no blocker. Outcomes:
 - The test engineer broke `downloadUtils.js` on purpose (broken `file-saver` import, shifted
   viewBox) and the suite still passed: only the manual reference check protects the export, and
   Task 7 deletes it. Hence the new Task 5.
-- All browser checks were done in Chrome: Task 6 adds one Safari or Firefox check.
+- All browser checks were done in Chrome. A Safari or Firefox check was suggested; the user decided Chrome is enough (2026-12-09).
 - Follow-ups went to `tasks/backlog.md` (on the PR #18 branch): focused geometry and history
   tests, CI on PRs, site hardening, CRA leftovers, accessibility audit, and extra notes on the
   React and `gh-pages` upgrades.
