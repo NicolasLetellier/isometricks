@@ -1,5 +1,6 @@
 // Sample drawing for the CRA → Vite baseline (Task 1) and comparison (Task 4).
-// Paste into the page of a freshly loaded isometricks build. Returns the exported SVG text.
+// Paste into the page of a freshly loaded isometricks build. Returns the exported SVG text, its
+// SHA-256 and whether it matches tasks/baseline/reference.svg.
 // The export is captured in the page (anchor click blocked), so no file is downloaded.
 (async () => {
   const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
@@ -75,5 +76,8 @@
   if (!blob) throw new Error('export produced no blob');
   const svgText = await blob.text();
   const drawn = [...document.querySelectorAll('svg.Frame-svg polygon')].length;
-  return { triangles, drawn, svgText };
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(svgText));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const REFERENCE = '0054afeb5eccff99fc7a323e7943e1101ab6378d9ed5c410963663724a02899a';
+  return { triangles, drawn, svgText, hash, matchesReference: hash === REFERENCE };
 })();

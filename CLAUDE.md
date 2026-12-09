@@ -3,7 +3,7 @@
 Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React App, plain CSS per component.
 
 ## Commands
-- `npm start` · `npm test` (CRA default only) · `npm run build`
+- `npm start` · `npm test` (Vitest + jsdom; `CI=true` runs once) · `npm run build`
 - `npm run deploy` = build + push `build/` to `master` via gh-pages → **production**. Don't run unless asked.
 
 ## Git

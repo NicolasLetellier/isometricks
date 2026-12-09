@@ -37,7 +37,8 @@ ESLint, deploying with GitHub Actions.
   `.jsx`/`.tsx`, and `.js` is explicitly excluded (checked in `vite@8.4.2` source). Imports have no
   extensions, so they don't change. Utility files (`gridUtils.js`, `colorUtils.js`,
   `downloadUtils.js`) stay `.js`.
-- **Classic JSX runtime** (`react({ jsxRuntime: 'classic' })`) instead of bumping React. The plugin
+- **Classic JSX runtime** instead of bumping React (`oxc: { jsx: { runtime: 'classic' } }` in
+  Task 3, then `react({ jsxRuntime: 'classic' })` once the plugin is added in Task 4). The plugin
   defaults to the automatic runtime, which needs `react/jsx-runtime`. That exists only from React
   16.14, and the project is locked at 16.10.0. Every component already does `import React`, so the
   classic runtime works as is, and React stays untouched (CLAUDE.md: ask before upgrading React).
@@ -53,6 +54,10 @@ ESLint, deploying with GitHub Actions.
   `globals: true` so `App.test` keeps its bare `it(...)`.
 - **Tests switch before the build** (Task 3 before Task 4). Vitest can run while CRA still builds
   the app, so every task leaves `npm test`, `npm start` and `npm run build` working.
+  `@vitejs/plugin-react` is added in Task 4: its optional Babel peer conflicts with CRA's old
+  Babel while `react-scripts` is installed, and Vite compiles JSX without it.
+- **Config file is `vite.config.mjs`**, so the ESM config loads without `"type": "module"` in
+  `package.json`.
 - **Delete CRA's service worker code completely.** Git history shows `serviceWorker.register()` was
   never called (only `unregister()`, since 2019-09-27), so no visitor has a service worker to clean
   up.
@@ -74,7 +79,7 @@ New dev dependencies (CLAUDE.md requires approval): `vite`, `@vitejs/plugin-reac
 - [x] App still runs on CRA after the rename. The reference screenshots and reference SVG are saved.
 
 ### Phase 2: Switch the toolchain
-- [ ] Task 3: Replace Jest (CRA) with Vitest
+- [x] Task 3: Replace Jest (CRA) with Vitest
 - [ ] Task 4: Replace CRA with Vite for dev and build
 
 ### Checkpoint: Toolchain
