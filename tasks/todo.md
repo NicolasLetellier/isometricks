@@ -1,0 +1,131 @@
+# Todo: migrate CRA → Vite
+
+Plan: `tasks/plan.md`. Status: **plan reviewed, waiting for approval (see Open Questions in the plan).**
+Next task: Task 1.
+
+Done for every task = `CI=true npm test` and `npm run build` pass, and the app is checked in the
+browser (with Claude in Chrome, against the Task 1 baseline).
+One branch and PR to `develop` for the whole migration (`migrate-cra-to-vite`), one commit per task.
+
+---
+
+## Task 1: Record a baseline of the current app
+
+**Description:** Install dependencies with `npm ci` and build and serve the current CRA app. If the
+build fails on Node 22, use `NODE_OPTIONS=--openssl-legacy-provider`. Then record the baseline:
+- screenshots of the app and of the info page
+- a fixed sample drawing, with its steps written here so it can be redrawn exactly (each face
+  type, one custom colour, a background colour, a non-default grid size)
+- the SVG exported from that drawing, saved as the reference
+
+Save the screenshots and SVG in the scratchpad, not in the repo.
+
+**Acceptance criteria:**
+- [ ] The current build runs and is served locally, with any workaround noted here
+- [ ] The sample drawing steps, the screenshots and the reference SVG are saved, with their paths noted here
+
+**Verification:**
+- [ ] Manual check: drawing, colour change, erase, undo and redo, grid resize, export, info page link
+
+**Dependencies:** None · **Files:** none · **Scope:** XS
+
+## Task 2: Rename JSX files to `.jsx` (still on CRA)
+
+**Description:** Run `git mv` on the 10 files that contain JSX: `src/App.js`, `src/App.test.js`,
+`src/index.js`, `src/editor/Editor.js`, `src/editor/frame/Frame.js`,
+`src/editor/frame/TrianglesGrid.js`, and the `src/editor/toolbar/` files `CloseDropdownButton.js`,
+`GridSize.js`, `Palette.js` and `Toolbar.js`. Imports have no extensions, so no import changes. The
+utility `.js` files stay as they are.
+
+**Acceptance criteria:**
+- [ ] No `.js` file under `src/` contains JSX
+- [ ] CRA still builds and tests pass (CRA resolves `.jsx`)
+
+**Verification:**
+- [ ] `CI=true npm test` · `npm run build` · the app loads
+
+**Dependencies:** 1 · **Files:** the 10 renames · **Scope:** S (mechanical)
+
+## Task 3: Replace Jest (CRA) with Vitest
+
+**Description:** Add `vite`, `@vitejs/plugin-react`, `vitest` and `jsdom`. Create `vite.config.js`
+with `react({ jsxRuntime: 'classic' })` and `test: { environment: 'jsdom', globals: true }`. Set the
+script to `test: vitest`. CRA still runs `start` and `build`. Keep `App.test.jsx` unchanged if
+possible.
+
+**Acceptance criteria:**
+- [ ] `CI=true npm test` runs once and passes, and `npm test` watches locally
+- [ ] `npm start` and `npm run build` still work on CRA
+
+**Verification:**
+- [ ] Break `App` on purpose, check that the test fails, then revert
+
+**Dependencies:** 2 · **Files:** `package.json`, `package-lock.json`, `vite.config.js` · **Scope:** S
+
+## Task 4: Replace CRA with Vite for dev and build
+
+**Description:** Remove `react-scripts`. In `vite.config.js`, add `build.outDir: 'build'`. Move
+`public/index.html` to the repo root, drop `%PUBLIC_URL%` and CRA's comments, and add
+`<script type="module" src="/src/index.jsx">`. Scripts: `start: vite`, `build: vite build`,
+`preview: vite preview`. Delete `src/serviceWorker.js` and its import and call in `index.jsx`.
+Remove `eslintConfig` and `browserslist` from `package.json` and add `"engines": {"node": ">=22.12"}`.
+
+**Acceptance criteria:**
+- [ ] `npm start` serves the app with hot reload, and `npm run build` writes `build/`
+- [ ] No `react-scripts`, `process.env` or `%PUBLIC_URL%` is left in `src/` or `index.html`
+- [ ] `build/` contains everything from `public/` (CNAME, info.html, info.css, SVGs, logos, manifest)
+
+**Verification:**
+- [ ] `npm run build && npm run preview`, then compare against the Task 1 screenshots, including `close.svg` in the dropdowns
+- [ ] Redraw the sample drawing and export it. `diff` against the reference SVG shows nothing.
+- [ ] `CI=true npm test` still passes
+
+**Dependencies:** 3 · **Files:** `package.json`, `package-lock.json`, `vite.config.js`, `index.html`
+(moved), `src/index.jsx`, `src/serviceWorker.js` (deleted) · **Scope:** M
+
+### Checkpoint: Toolchain. See plan.md. Review with the user before Task 5.
+
+## Task 5: Check the deploy output and write the deploy and rollback steps
+
+**Description:** Don't deploy and don't push to `master`. Check the build output, then write
+below the exact steps for the user's deploy:
+- **before:** note the current `origin/master` commit (`f4d4f21` on 2026-12-09) and check `build/CNAME`
+- **deploy:** `npm run deploy`
+- **after:** the home page loads, `/info.html` loads, there are no 404s in the console, the SVG downloads
+- **rollback:** put back the noted commit on `master`. This is a force push to `master`, which
+  needs the user's explicit approval at the time. Pages redeploys it in about a minute.
+
+**Acceptance criteria:**
+- [ ] `build/CNAME` is `isometricks.com`, and `build/index.html` links hashed files under `/assets/`
+- [ ] The steps are written here, and the rollback command is checked against the remote's current state
+
+**Verification:**
+- [ ] Serve `build/` with `npm run preview` once more and repeat the after-deploy checks locally
+
+**Dependencies:** 4 · **Files:** `tasks/todo.md` · **Scope:** XS
+
+## Task 6: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
+
+**Description:** Write `docs/decisions/0001-migrate-cra-to-vite.md` (why Vite, alternatives,
+consequences, Verification results copied from this file). Update `CLAUDE.md` with the commands
+(`preview`, Vitest), "Create React App" → Vite, the `index.html` location, `.jsx` files and the Node
+version. Update README's "Under the hood" section, which links to CRA. Then delete
+`tasks/plan.md` and `tasks/todo.md`, as CLAUDE.md requires for a finished plan.
+
+**Acceptance criteria:**
+- [ ] The decision record exists and covers each decision in the plan's "Architecture Decisions"
+- [ ] No mention of CRA or `react-scripts` is left in the docs, except in the decision record's history
+- [ ] `tasks/plan.md` and `tasks/todo.md` are deleted in the final commit of the PR
+
+**Verification:**
+- [ ] `grep -ri "create react app\|react-scripts" --exclude-dir=node_modules .` only matches the decision record
+
+**Dependencies:** 3, 4, 5 · **Files:** `docs/decisions/0001-…md`, `CLAUDE.md`, `README.md`, `tasks/plan.md`, `tasks/todo.md` · **Scope:** S
+
+---
+
+## Verification results
+(fill in as tasks complete)
+
+## Open questions
+See `tasks/plan.md` → Open Questions.
