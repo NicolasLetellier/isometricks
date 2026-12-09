@@ -9,5 +9,17 @@
   },
   "enabledPlugins": {
     "agent-skills@addy-agent-skills": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Project rule (CLAUDE.md): before any other work in this session, load the agent-skills:using-agent-skills skill with the Skill tool, then pick the agent-skills skill for the current phase.\"}}'"
+          }
+        ]
+      }
+    ]
   }
 }
