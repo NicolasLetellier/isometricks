@@ -86,15 +86,16 @@ New dev dependencies (CLAUDE.md requires approval): `vite`, `@vitejs/plugin-reac
 - [x] `npm start`, `npm run build`, `npm run preview`, `CI=true npm test` all pass
 - [x] The built site matches the baseline screenshots. The same drawing exports an SVG identical
       to the reference (same SHA-256). `build/` contains everything from `public/`.
-- [ ] Human review before the deploy preparation
+- [x] Human review before the deploy preparation
 
-### Phase 3: Deploy preparation and wrap-up
-- [ ] Task 5: Check the deploy output and write the deploy and rollback steps
-- [ ] Task 6: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
+### Phase 3: Automated export check, deploy preparation and wrap-up
+- [ ] Task 5: Turn the reference export into a Vitest test
+- [ ] Task 6: Check the deploy output and write the deploy and rollback steps
+- [ ] Task 7: Wrap up: ADR, CLAUDE.md and README, then delete the plan files
 
 ### Checkpoint: Complete
 - [ ] PR to `develop` reviewed and merged
-- [ ] Deployed **only when the user asks**, following the steps from Task 5
+- [ ] Deployed **only when the user asks**, following the steps from Task 6
 - [ ] Dependabot alerts checked again, and the backlog item updated with what's left
 
 Task details: `tasks/todo.md`.
@@ -103,8 +104,8 @@ Task details: `tasks/todo.md`.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| `CNAME` missing from the deployed build, so the custom domain is lost | High | Check that `build/CNAME` exists before every deploy (Task 5 steps) |
-| The deployed site is broken in production | High | Rollback steps written and checked in Task 5, before any deploy |
+| `CNAME` missing from the deployed build, so the custom domain is lost | High | Check that `build/CNAME` exists before every deploy (Task 6 steps) |
+| The deployed site is broken in production | High | Rollback steps written and checked in Task 6, before any deploy |
 | JSX left in a `.js` file fails to parse under Vite | Med | Task 2 renames every file that contains JSX. The build fails loudly if one is missed. |
 | Old browsers lose support (assumption 1) | Low | Set `build.target` if the user disagrees |
 | `file-saver` (CommonJS) import breaks | Low | Vite pre-bundles CommonJS dependencies. The SVG `diff` in the checkpoint catches it. |
@@ -112,5 +113,18 @@ Task details: `tasks/todo.md`.
 
 ## Open Questions
 
-1. Approve the new dev dependencies: `vite`, `@vitejs/plugin-react`, `vitest`, `jsdom`?
-2. Agree with assumption 1 (browsers from early 2023 and later)?
+None open. Answered by the user on 2026-12-09:
+1. New dev dependencies `vite`, `@vitejs/plugin-react`, `vitest`, `jsdom`: approved.
+2. Assumption 1 (browsers from early 2023 and later): approved.
+
+## Review before deploy preparation (2026-12-09)
+
+`/agent-skills:review` and `/agent-skills:ship` (code reviewer, security auditor, test engineer)
+on Tasks 1–4: no blocker. Outcomes:
+- The test engineer broke `downloadUtils.js` on purpose (broken `file-saver` import, shifted
+  viewBox) and the suite still passed: only the manual reference check protects the export, and
+  Task 7 deletes it. Hence the new Task 5.
+- All browser checks were done in Chrome: Task 6 adds one Safari or Firefox check.
+- Follow-ups went to `tasks/backlog.md` (on the PR #18 branch): focused geometry and history
+  tests, CI on PRs, site hardening, CRA leftovers, accessibility audit, and extra notes on the
+  React and `gh-pages` upgrades.
