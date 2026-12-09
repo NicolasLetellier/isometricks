@@ -13,7 +13,7 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
   commits), then check out `develop` and pull.
 
 ## Map (src/editor/)
-- `Editor.js`: all state and logic (active face, colours, erase, dialogs, undo/redo history of polygon stacks).
+- `Editor.jsx`: all state and logic (active face, colours, erase, dialogs, undo/redo history of polygon stacks).
 - `gridUtils.js`: triangle geometry · `frame/`: SVG rendering · `toolbar/`: controls and dialogs
 - `colorUtils.js`: CSS colour validation and contrast · `downloadUtils.js`: SVG export
 - `public/info.html`: static info page.
@@ -28,14 +28,14 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Create React A
 
 ## Conventions
 - Function components with hooks; components are default exports, utils are named exports at file bottom.
-- State lives in `Editor.js` and is passed down as props + setters (no context/store).
+- State lives in `Editor.jsx` and is passed down as props + setters (no context/store).
 - Each component has a sibling `.css` file with the same name.
 - Plain JavaScript (no TypeScript); comments explain the "why" of geometry and history logic.
 
 ## Boundaries
 - Ask before adding a dependency or upgrading React / react-scripts.
 - Never run `npm run deploy` or push to `master` unless explicitly asked.
-- Tests are minimal (only `App.test.js` smoke test); when changing geometry or history logic, prefer adding a focused test.
+- Tests are minimal (only `App.test.jsx` smoke test); when changing geometry or history logic, prefer adding a focused test.
 
 ## Docs & working files (all committed)
 - Workflow: agent-skills plugin (enabled in `.claude/settings.json`). **Every session must first

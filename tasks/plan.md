@@ -67,11 +67,11 @@ New dev dependencies (CLAUDE.md requires approval): `vite`, `@vitejs/plugin-reac
 ## Task List
 
 ### Phase 1: Baseline
-- [ ] Task 1: Record a baseline of the current app
-- [ ] Task 2: Rename JSX files to `.jsx` (still on CRA)
+- [x] Task 1: Record a baseline of the current app
+- [x] Task 2: Rename JSX files to `.jsx` (still on CRA)
 
 ### Checkpoint: Baseline
-- [ ] App still runs on CRA after the rename. The reference screenshots and reference SVG are saved.
+- [x] App still runs on CRA after the rename. The reference screenshots and reference SVG are saved.
 
 ### Phase 2: Switch the toolchain
 - [ ] Task 3: Replace Jest (CRA) with Vitest
