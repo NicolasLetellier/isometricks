@@ -10,6 +10,6 @@ Future work, one line each, no plan yet. To start an item: write `SPEC.md` if ne
 - Consider deploying with a GitHub Actions workflow instead of `gh-pages` → `master` (changes the repo's Pages settings)
 - Add focused tests for geometry and history (exact face `points` strings, half-faces at grid edges, `calculateGridDimensions`, Frame and export viewBox in sync, duplicate face replaced, erase, undo/redo cutting forward history, grid change resetting history, face recolouring, `colorUtils`), no new dependency needed
 - Add CI on pull requests (GitHub Actions: `npm ci`, `CI=true npm test`, `npm run build`; nothing checks PRs today)
-- Harden the static site: Content-Security-Policy meta tag (possible since the Vite build has no inline script), check "Enforce HTTPS" in the Pages settings, escape attribute values in the SVG export (defense in depth; colours are already validated)
+- Harden the static site: Content-Security-Policy meta tag (possible since the Vite build has no inline script), escape attribute values in the SVG export (defense in depth; colours are already validated). "Enforce HTTPS" is already on in the Pages settings.
 - Tidy CRA leftovers: `.gitignore` entries (`.pnp`, `.env.*`, CRA comment), unused `homepage` in `package.json`, an `.nvmrc` for Node 22, blank line before `<!DOCTYPE>` and mixed absolute/relative paths in `index.html`
 - Audit accessibility (never checked; keyboard use of the toolbar and dialogs, contrast, labels)

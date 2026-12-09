@@ -22,10 +22,11 @@ The transparent clickable layer is in the foreground, the drawing layer in the m
 
 The project is implemented with React, which supports SVG elements. With React, we can implement event listeners and programmable rendering on SVGs elements in a powerful way.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-You can use the different scripts it provides for local development (`npm start`), test (`npm test`) and build (`npm build`).
+The project is built with [Vite](https://vite.dev/) and tested with [Vitest](https://vitest.dev/), and needs Node 22.12 or later.
+Use `npm start` for local development, `npm test` to run the tests, `npm run build` to build the site into `build/`, and `npm run preview` to serve that build locally.
+It was bootstrapped with Create React App and moved to Vite in 2026: see [the decision record](docs/decisions/0001-migrate-cra-to-vite.md).
 
-The web app is hosted in Github pages, with the help of [gh-pages](https://create-react-app.dev/docs/deployment/#github-pages).
+The web app is hosted in Github pages, with the help of [gh-pages](https://github.com/tschaub/gh-pages).
 
 The font used in the isometricks logo is [baloo](https://www.fontsquirrel.com/fonts/baloo), from fontsquirrel.
 

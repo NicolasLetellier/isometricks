@@ -5,6 +5,7 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Vite (Node ≥
 ## Commands
 - `npm start` (Vite dev server) · `npm test` (Vitest + jsdom; `CI=true` runs once) · `npm run build` · `npm run preview`
 - `npm run deploy` = build + push `build/` to `master` via gh-pages → **production**. Don't run unless asked.
+  Deploy checks and rollback: runbook in `docs/decisions/0001-migrate-cra-to-vite.md`.
 
 ## Git
 - PRs target `develop`. `master` holds only the deployed build.
@@ -24,6 +25,8 @@ Browser isometric drawing tool (isometricks.com). React 16 hooks, Vite (Node ≥
 - Grid height is entered in faces but stored in triangles: `faces*2+2`.
 - The SVG viewBox (in Frame and in the export) crops half a row at the top and the bottom. Keep both in sync.
 - Changing the grid dimensions resets the drawing history (useEffect in Editor).
+- JSX uses the classic runtime (React 16.10 has no `react/jsx-runtime`): every file with JSX must
+  `import React`, and must be `.jsx` (Vite doesn't compile JSX in `.js`).
 - Every new action while navigating history cuts off the forward history.
 
 ## Conventions
