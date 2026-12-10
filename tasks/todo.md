@@ -1,6 +1,6 @@
 # Todo: upgrade React 16.10 → 19
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–3 done on branch `upgrade-react-to-19` (checkpoints A and B passed). Next: task 4 (docs and PR). Open: bundle size (see task 3).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–4 done; PR open against `develop` from `upgrade-react-to-19`. Next: owner merges (checkpoint C), then task 5 (deploy).
 
 Checks for every task ("standard checks"): `CI=true npm test`, `npm run build`, and in Chrome on `npm start`:
 no console errors or warnings, and the sample drawing script returns `matchesReference: true`. To copy it to the clipboard:
@@ -60,10 +60,10 @@ reset), info page → "Back to editor" all work.
 
 ## Task 4: Docs and PR
 **Acceptance criteria:**
-- [ ] New `docs/decisions/0003-upgrade-react-to-19.md` (why, why stop at 18.3 first, why no StrictMode or Testing Library,
+- [x] New `docs/decisions/0003-upgrade-react-to-19.md` (why, why stop at 18.3 first, why no StrictMode or Testing Library,
       bundle size before and after, verification)
-- [ ] CLAUDE.md: "React 16 hooks" → React 19; replace the classic-runtime invariant (depends on open question 1)
-- [ ] Open the PR against `develop`
+- [x] CLAUDE.md: "React 16 hooks" → React 19; replace the classic-runtime invariant (depends on open question 1)
+- [x] Open the PR against `develop`. Also added the StrictMode item to the backlog (owner's decision)
 **Files:** `docs/decisions/0003-…md`, `CLAUDE.md` · **Scope:** S
 
 ## Checkpoint C: owner merges the PR; delete the branch locally and on GitHub, pull `develop`
