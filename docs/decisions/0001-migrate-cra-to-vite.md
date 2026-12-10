@@ -117,11 +117,13 @@ Deploy only when asked (CLAUDE.md), from an up-to-date `develop`.
    This is the rollback target.
 
 **Deploy**
-4. `npm run deploy`. It rebuilds, then `gh-pages` 2.1.1 replaces everything on `master` with
-   `build/` (default `add: false`, so CRA's old `static/`, `service-worker.js`,
-   `precache-manifest.*.js` and `asset-manifest.json` are removed) and pushes a commit named
-   "Updates". GitHub Pages (legacy build from `master` `/`, custom domain `isometricks.com`, HTTPS
-   enforced) republishes it within a few minutes.
+4. `npm run deploy`. It rebuilds, then `gh-pages` (6.x since 2026-12-10, see
+   [0002](0002-upgrade-gh-pages-to-6.md)) replaces everything on `master` with `build/` (default
+   `add: false`, so files that are no longer built are removed) and pushes a commit named
+   "Updates". If `build/` is identical to `master`, it makes no commit and `master` stays the same.
+   The output must not contain a Node `DEP0170` warning (2.1.1 printed one). GitHub Pages (legacy
+   build from `master` `/`, custom domain `isometricks.com`, HTTPS enforced) republishes it within
+   a few minutes.
 
 **After deploying** (hard-reload: Pages caches `index.html` for about 10 minutes)
 5. https://isometricks.com loads the editor with no console errors and no 404s (look for
