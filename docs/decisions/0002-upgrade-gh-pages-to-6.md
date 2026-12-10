@@ -62,3 +62,14 @@ Why this is safe, from reading the 6.3.0 package:
   `Published` (no warning). Its working copy had exactly the files in `build/`, including `CNAME` =
   `isometricks.com`. Because nothing changed, it made no commit. `master` stayed at `60422c7`. The cache
   was then cleared with `npx gh-pages-clean`.
+
+## Production deploy (2026-12-10, after merging #21)
+- Runbook in 0001: steps 1–3 passed (rollback target `60422c7`). `npm run deploy` printed only
+  `Published`, with no DEP0170 warning. As expected, it made no commit: `master` is still `60422c7`,
+  and Pages didn't republish.
+- Live checks: `/`, `/info.html`, both `/assets/index-*` files and `/manifest.json` return 200. The live
+  `index.html` is byte-identical to the build. The Pages settings still show the custom domain
+  `isometricks.com`, HTTPS enforced, source `master` `/`. Steps 6 and 7 (back link, draw and download)
+  were not repeated: the files served are the ones checked on 2026-12-09. No rollback was needed.
+- Dependabot: its PR #12 (`gh-pages` 5.0.0) was closed with a link to #21 and its branch deleted.
+  Open alerts on `develop`: 0 (all 133 alerts fixed).
