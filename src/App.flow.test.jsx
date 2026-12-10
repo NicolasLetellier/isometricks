@@ -176,3 +176,194 @@ describe('sample drawing', () => {
     expect(exportViewBox).toBe(frameViewBox);
   });
 });
+
+// --- Drawing history and editing ---------------------------------------------------------------
+
+// Each test starts from the sample grid (8 × 14 triangles), so these face strings are known from
+// gridUtils.test.js. A full face covers two triangles: clicking either half draws the same face.
+describe('drawing history and editing', () => {
+  const H = 14;
+  const at = (x, y) => x * H + y;
+  const LEFT_OF_3_8 = '2.598076211353316,3.5 3.4641016151377544,4 3.4641016151377544,5 2.598076211353316,4.5';
+  const RIGHT_OF_3_8 = SAMPLE_POLYGONS[1].points; // also the right face of 3,9
+  const TOP_OF_2_7 = SAMPLE_POLYGONS[0].points;
+  const LEFT_OF_4_9 = SAMPLE_POLYGONS[2].points;
+  const LEFT_OF_1_6 = '0.8660254037844386,2.5 1.7320508075688772,3 1.7320508075688772,4 0.8660254037844386,3.5';
+
+  const isDisabled = (name) => toolbarButton(name).disabled;
+  const isActive = (name) => toolbarButton(name).classList.contains('active');
+  const points = () => drawnFaces().map((face) => face.points);
+
+  function draw(face, triangleIndex) {
+    click(toolbarButton(face));
+    clickTriangle(triangleIndex);
+  }
+
+  beforeEach(() => {
+    setGridSize(8, 6);
+  });
+
+  describe('duplicate faces', () => {
+    it('drawing a face again keeps one copy, moved to the top with the new colour', () => {
+      draw('right', at(3, 8));
+      draw('top', at(2, 7));
+      applyColour('red', 'right');
+      draw('right', at(3, 9)); // the other half of the same face
+      expect(drawnFaces()).toEqual([
+        { points: TOP_OF_2_7, fill: 'lightskyblue' },
+        { points: RIGHT_OF_3_8, fill: 'red' },
+      ]);
+    });
+
+    // KNOWN BUG (backlog, see gridUtils.test.js): the two halves of some top faces give
+    // different strings, so drawing the face again through the other half stacks a second copy.
+    it('KNOWN BUG: drawing the top face of 2,1 again through 3,1 stacks a second copy', () => {
+      draw('top', at(2, 1));
+      draw('top', at(3, 1));
+      expect(drawnFaces()).toHaveLength(2);
+    });
+  });
+
+  describe('erase', () => {
+    it('removes only the topmost face that covers the clicked triangle', () => {
+      draw('left', at(3, 8));
+      draw('right', at(3, 8));
+      click(toolbarButton('erase'));
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([LEFT_OF_3_8]);
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([]);
+    });
+
+    it('works from either half of a face', () => {
+      draw('right', at(3, 8));
+      click(toolbarButton('erase'));
+      clickTriangle(at(3, 9));
+      expect(points()).toEqual([]);
+    });
+
+    it('adds no history step when nothing is under the click', () => {
+      click(toolbarButton('erase'));
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([]);
+      expect(isDisabled('backward')).toBe(true);
+    });
+
+    it('is turned off by choosing a face', () => {
+      click(toolbarButton('erase'));
+      expect(isActive('erase')).toBe(true);
+      click(toolbarButton('left'));
+      expect(isActive('erase')).toBe(false);
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([LEFT_OF_3_8]);
+    });
+
+    // KNOWN BUG (backlog): see the duplicate faces bug above.
+    it('KNOWN BUG: the top face drawn through 2,1 cannot be erased by clicking 3,1', () => {
+      draw('top', at(2, 1));
+      click(toolbarButton('erase'));
+      clickTriangle(at(3, 1));
+      expect(drawnFaces()).toHaveLength(1);
+      clickTriangle(at(2, 1));
+      expect(drawnFaces()).toHaveLength(0);
+    });
+  });
+
+  describe('undo and redo', () => {
+    it('are both disabled on an empty history', () => {
+      expect(isDisabled('backward')).toBe(true);
+      expect(isDisabled('forward')).toBe(true);
+    });
+
+    it('step back and forward one action at a time', () => {
+      draw('left', at(3, 8));
+      draw('top', at(2, 7));
+      expect(isDisabled('forward')).toBe(true);
+
+      click(toolbarButton('backward'));
+      expect(points()).toEqual([LEFT_OF_3_8]);
+      expect(isDisabled('forward')).toBe(false);
+
+      click(toolbarButton('backward'));
+      expect(points()).toEqual([]);
+      expect(isDisabled('backward')).toBe(true);
+
+      click(toolbarButton('forward'));
+      click(toolbarButton('forward'));
+      expect(points()).toEqual([LEFT_OF_3_8, TOP_OF_2_7]);
+      expect(isDisabled('forward')).toBe(true);
+    });
+
+    it('a new action after undo cuts off the forward history', () => {
+      draw('left', at(3, 8));
+      draw('top', at(2, 7));
+      click(toolbarButton('backward'));
+      draw('left', at(4, 9));
+      expect(points()).toEqual([LEFT_OF_3_8, LEFT_OF_4_9]);
+      expect(isDisabled('forward')).toBe(true);
+
+      // the undone face is gone from the history, not just hidden
+      click(toolbarButton('backward'));
+      expect(points()).toEqual([LEFT_OF_3_8]);
+      click(toolbarButton('backward'));
+      expect(points()).toEqual([]);
+    });
+  });
+
+  describe('grid size change', () => {
+    it('empties the drawing and the history', () => {
+      draw('left', at(3, 8));
+      draw('top', at(2, 7));
+      click(toolbarButton('backward'));
+      setGridSize(10, 5);
+      expect(triangleCount()).toBe(10 * 12);
+      expect(points()).toEqual([]);
+      expect(isDisabled('backward')).toBe(true);
+      expect(isDisabled('forward')).toBe(true);
+    });
+
+    it('turns erase mode off', () => {
+      draw('left', at(3, 8));
+      click(toolbarButton('erase'));
+      setGridSize(10, 5);
+      expect(isActive('erase')).toBe(false);
+      clickTriangle(at(3, 8)); // index in the old grid; draws instead of erasing
+      expect(drawnFaces()).toHaveLength(1);
+    });
+  });
+
+  describe('face colours', () => {
+    it('a new colour applies to faces drawn afterwards, not to existing ones', () => {
+      draw('left', at(3, 8));
+      applyColour('red', 'left');
+      draw('left', at(4, 9));
+      expect(drawnFaces().map((face) => face.fill)).toEqual(['dodgerblue', 'red']);
+    });
+
+    it('"color existing faces" recolours every face of that kind, in one history step', () => {
+      draw('left', at(4, 9));
+      draw('right', at(3, 8));
+      draw('left', at(1, 6));
+      applyColour('red', 'left', { recolourExisting: true });
+      expect(drawnFaces()).toEqual([
+        { points: LEFT_OF_4_9, fill: 'red' },
+        { points: RIGHT_OF_3_8, fill: 'mediumblue' },
+        { points: LEFT_OF_1_6, fill: 'red' },
+      ]);
+
+      click(toolbarButton('backward'));
+      expect(drawnFaces().map((face) => face.fill)).toEqual(['dodgerblue', 'mediumblue', 'dodgerblue']);
+    });
+  });
+
+  describe('dialogs', () => {
+    it.each(['palette', 'grid-size'])('clicks on the grid do nothing while the %s dialog is open', (dialog) => {
+      click(toolbarButton(dialog));
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([]);
+      click(toolbarButton(dialog));
+      clickTriangle(at(3, 8));
+      expect(points()).toEqual([LEFT_OF_3_8]);
+    });
+  });
+});
