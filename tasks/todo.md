@@ -1,6 +1,6 @@
 # Todo: focused tests for geometry and history
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Task 1 done on branch `add-focused-geometry-and-history-tests`. Next: task 2 (`gridUtils.test.js`).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–2 done on branch `add-focused-geometry-and-history-tests`. Task 2 done. Next: task 3 (`colorUtils.test.js`).
 
 Granularity: one `describe` per function or behaviour, one `it` per case (`it.each` for case lists), so a failing test names the exact case.
 Standard checks for every task: `CI=true npm test` (all pass, no warnings, note the time), `npm run build`.
@@ -15,15 +15,23 @@ Standard checks for every task: `CI=true npm test` (all pass, no warnings, note 
 "exports the sample drawing exactly as the CRA build did"; reverted. Also added the `historyUtils.js` backlog item (owner's decision).
 
 ## Task 2: gridUtils.test.js
-- [ ] `calculateGridDimensions(8, 14)` → width `6.928203230275509`, height `7.5` (the sample's viewBox and background); `(16, 39)` → height `20`
-- [ ] Orientation: `(0,0)` right, `(1,0)` left, `(0,1)` left (checkerboard)
-- [ ] Exact `triangleCoord`, `leftFaceCoord`, `topFaceCoord`, `rightFaceCoord` strings for one inside triangle of each orientation,
+- [x] `calculateGridDimensions(8, 14)` → width `6.928203230275509`, height `7.5` (the sample's viewBox and background); `(16, 39)` → height `20`
+- [x] Orientation: `(0,0)` right, `(1,0)` left, `(0,1)` left (checkerboard)
+- [x] Exact `triangleCoord`, `leftFaceCoord`, `topFaceCoord`, `rightFaceCoord` strings for one inside triangle of each orientation,
       top vertex first then clockwise (pinned)
-- [ ] The 4 `SAMPLE_POLYGONS` point strings each equal the matching `trianglesMapBuilder(8, 14)` face (ties the pinned values to the CRA-era export)
-- [ ] Half-faces equal `triangleCoord`: top row (`yUp < 0`), bottom row (`yDown > height`), left edge (right-pointing, top face),
+- [x] The 4 `SAMPLE_POLYGONS` point strings each equal the matching `trianglesMapBuilder(8, 14)` face (ties the pinned values to the CRA-era export)
+- [x] Half-faces equal `triangleCoord`: top row (`yUp < 0`), bottom row (`yDown > height`), left edge (right-pointing, top face),
       right edge (left-pointing, top face, including the rounding tolerance case)
-- [ ] Breaks on purpose: reorder one face's points; drop the tolerance
+- [x] Breaks on purpose: reorder one face's points; drop the tolerance
 **Files:** `src/editor/gridUtils.test.js` · **Scope:** S
+
+**Results (2026-12-10):** 36 tests (one `it` per case), all pass; whole suite 40 tests in 2.2 s.
+- Reordering a face's points fails 2 tests (the face string itself and the "other half" check); reverted.
+- Dropping the width tolerance at first broke nothing: the 8-wide grid has no rounding error at its right edge. Found the widths where it
+  matters (13–16, 18, 40+…) and added a test on the 16-wide default grid (triangle 14,1: last vertex `13.85640646055102` > width
+  `…018`). Dropping the tolerance now fails it; reverted.
+- **Bug found (older than this plan):** for 28 of 153 full faces (8×14), all top faces, the two halves give different strings
+  (`…772` vs `…774`). Pinned in a "KNOWN BUG" test (triangles 2,1 and 3,1) and added to the backlog. The effect on duplicates and erase gets confirmed in task 5.
 
 ## Task 3: colorUtils.test.js
 - [ ] `cssColorSyntaxValidator`: accepts hex 3/4/6/8, `rgb`/`rgba`/`hsl`/`hsla`, named colours (any case); rejects `notacolor`, `#12`, `red;`, leading junk
