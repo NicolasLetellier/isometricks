@@ -1,6 +1,6 @@
 # Todo: focused tests for geometry and history
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–4 done on branch `add-focused-geometry-and-history-tests`. Checkpoint A passed. Next: task 5 (history and editing tests).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–5 done on branch `add-focused-geometry-and-history-tests`. Checkpoints A and B passed. Next: task 6 (docs, wrap-up, PR).
 
 Granularity: one `describe` per function or behaviour, one `it` per case (`it.each` for case lists), so a failing test names the exact case.
 Standard checks for every task: `CI=true npm test` (all pass, no warnings, note the time), `npm run build`.
@@ -67,17 +67,24 @@ the output; the file runs in 2.2 s. The render happens in `beforeEach`, with a f
 
 ## Task 5: App.flow.test.jsx: history and editing
 One `it` each, fresh render, small grid:
-- [ ] Duplicate face: drawing the same face again (new colour) leaves one copy, moved to the top of the stack
-- [ ] Erase removes only the topmost face covering the clicked triangle; a click on empty space adds no history step
-- [ ] Undo/redo: backward disabled at start; after 2 faces, backward → 1 face, forward enabled; forward → 2 faces, forward disabled
-- [ ] A new face after undo cuts the forward history (forward disabled, the undone face is gone)
-- [ ] Grid size change empties the drawing and the history (backward disabled), and turns off erase mode
-- [ ] Face recolouring ("color existing faces" + left target): every left face changes colour, other faces don't; one undo restores them
-- [ ] Clicks on the grid do nothing while a dialog is open
-- [ ] Breaks on purpose: remove the forward-history cut; stop erase at the first match from the bottom
+- [x] Duplicate face: drawing the same face again (new colour) leaves one copy, moved to the top of the stack
+- [x] Erase removes only the topmost face covering the clicked triangle; a click on empty space adds no history step
+- [x] Undo/redo: backward disabled at start; after 2 faces, backward → 1 face, forward enabled; forward → 2 faces, forward disabled
+- [x] A new face after undo cuts the forward history (forward disabled, the undone face is gone)
+- [x] Grid size change empties the drawing and the history (backward disabled), and turns off erase mode
+- [x] Face recolouring ("color existing faces" + left target): every left face changes colour, other faces don't; one undo restores them
+- [x] Clicks on the grid do nothing while a dialog is open
+- [x] Breaks on purpose: remove the forward-history cut; stop erase at the first match from the bottom
 **Files:** `src/App.flow.test.jsx` · **Scope:** M
 
-## Checkpoint B: all tests pass (note the time), each new file fails when broken on purpose, `npm run build` identical to `origin/master` (blob hashes)
+**Results (2026-12-10):** 16 more tests (18 in the file), all pass. Besides the list: erase works from either half, choosing a face turns erase off,
+a new colour applies only to faces drawn afterwards. **Top-face bug confirmed in the app** ("KNOWN BUG" tests): drawing the top face of 2,1 again
+through 3,1 stacks a second copy, and erasing it by clicking 3,1 does nothing (clicking 2,1 works). Backlog item updated.
+- Breaks on purpose, each failing exactly its own test: no forward-history cut; erase searching from the bottom; no erase reset on grid change;
+  duplicate removal disabled. All reverted.
+
+## Checkpoint B: all tests pass (note the time), each new file fails when broken on purpose, `npm run build` identical to `origin/master` (blob hashes) ✔
+111 tests in 5 files, no warnings, 8.5 s (was ~3 s; the flow tests render the default 16×39 grid in `beforeEach`). Build identical to `master` `912c709`; no app file changed.
 
 ## Task 6: Docs, wrap-up and PR
 - [ ] `docs/decisions/0004-…md`: testing approach (jsdom flow tests instead of a browser runner, shared fixture, tests that record today's behaviour, bugs found)
