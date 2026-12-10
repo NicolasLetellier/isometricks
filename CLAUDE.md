@@ -38,7 +38,11 @@ Browser isometric drawing tool (isometricks.com). React 19 hooks, Vite (Node ≥
 ## Boundaries
 - Ask before adding a dependency or upgrading React / Vite.
 - Never run `npm run deploy` or push to `master` unless explicitly asked.
-- Tests are minimal (`App.test.jsx` smoke test, `downloadUtils.test.js` exact SVG export); when changing geometry or history logic, prefer adding a focused test.
+- Tests (Vitest + jsdom, no browser runner): `gridUtils.test.js` (exact face strings, half faces), `colorUtils.test.js`,
+  `downloadUtils.test.js` (byte-exact export), `App.flow.test.jsx` (the whole app driven by clicks: sample drawing to the
+  reference export, history rules), `App.test.jsx` (smoke). The sample reference is `src/editor/sampleDrawing.fixture.js`.
+  One `it` per case. Tests named "KNOWN BUG" record a bug that's in the backlog: when fixing it, flip the test.
+  Changing geometry or history logic means adding or updating a focused test.
 
 ## Docs & working files (all committed)
 - Workflow: agent-skills plugin (enabled in `.claude/settings.json`). **Every session must first

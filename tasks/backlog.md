@@ -9,7 +9,6 @@ Pick the next item from the highest priority first.
 
 - Add ESLint (CRA linted during dev; Vite doesn't)
 - Consider deploying with a GitHub Actions workflow instead of `gh-pages` → `master` (changes the repo's Pages settings)
-- Add focused tests for geometry and history, no new dependency needed: turn the sample drawing script (git history `b219264^:tasks/baseline/sample-drawing.js`) into a Vitest + jsdom test of the whole app, from clicks to the byte-exact SVG export (shares the reference with `downloadUtils.test.js`); also exact face `points` strings, half-faces at grid edges, `calculateGridDimensions`, Frame and export viewBox in sync, duplicate face replaced, erase, undo/redo cutting forward history, grid change resetting history, face recolouring, `colorUtils`. Do it before CI on pull requests, so CI runs it from the start. The browser script stays the post-deploy check (runbook step 7)
 - Add CI on pull requests (GitHub Actions: `npm ci`, `CI=true npm test`, `npm run build`; nothing checks PRs today)
 - Harden the static site: Content-Security-Policy meta tag (possible since the Vite build has no inline script), escape attribute values in the SVG export (defense in depth; colours are already validated). "Enforce HTTPS" is already on in the Pages settings.
 - Audit accessibility (never checked; keyboard use of the toolbar and dialogs, contrast, labels)
