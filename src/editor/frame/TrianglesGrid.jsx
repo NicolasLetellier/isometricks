@@ -1,5 +1,4 @@
 
-import React from 'react';
 import './TrianglesGrid.css';
 
 function TrianglesGrid({

@@ -1,6 +1,4 @@
 
-import React from 'react';
-
 import GridSize from './GridSize';
 import Palette from './Palette';
 import './Toolbar.css';
