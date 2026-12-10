@@ -1,6 +1,6 @@
 # Todo: focused tests for geometry and history
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–2 done on branch `add-focused-geometry-and-history-tests`. Task 2 done. Next: task 3 (`colorUtils.test.js`).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–3 done on branch `add-focused-geometry-and-history-tests`. Checkpoint A passed. Next: task 4 (`App.flow.test.jsx`, sample drawing).
 
 Granularity: one `describe` per function or behaviour, one `it` per case (`it.each` for case lists), so a failing test names the exact case.
 Standard checks for every task: `CI=true npm test` (all pass, no warnings, note the time), `npm run build`.
@@ -34,16 +34,22 @@ Standard checks for every task: `CI=true npm test` (all pass, no warnings, note 
   (`…772` vs `…774`). Pinned in a "KNOWN BUG" test (triangles 2,1 and 3,1) and added to the backlog. The effect on duplicates and erase gets confirmed in task 5.
 
 ## Task 3: colorUtils.test.js
-- [ ] `cssColorSyntaxValidator`: accepts hex 3/4/6/8, `rgb`/`rgba`/`hsl`/`hsla`, named colours (any case); rejects `notacolor`, `#12`, `red;`, leading junk
-- [ ] `gridContrastedGrey` / `textContrastedGrey`: light colour → `[137,137,137]` / `[108,108,108]`; dark → `[225,225,225]` / `[237,237,237]`;
+- [x] `cssColorSyntaxValidator`: accepts hex 3/4/6/8, `rgb`/`rgba`/`hsl`/`hsla`, named colours (any case); rejects `notacolor`, `#12`, `red;`, leading junk
+- [x] `gridContrastedGrey` / `textContrastedGrey`: light colour → `[137,137,137]` / `[108,108,108]`; dark → `[225,225,225]` / `[237,237,237]`;
       `rgba(0, 0, 0, 0.1)` uses the alpha over white
-- [ ] Unparsable colour → fallback `[255,255,255]` / `[0,0,0]`, error passed to `console.log` (spied, kept quiet)
-- [ ] No `#for-computed-style` element left in the document after a call
-- [ ] Two-decimal alpha (`rgba(0, 0, 0, 0.25)`): pin what really happens; if it falls back, comment it as a bug and add it to the backlog
-- [ ] Breaks on purpose: flip the 0.5 threshold
+- [x] Unparsable colour → fallback `[255,255,255]` / `[0,0,0]`, error passed to `console.log` (spied, kept quiet)
+- [x] No `#for-computed-style` element left in the document after a call
+- [x] Two-decimal alpha (`rgba(0, 0, 0, 0.25)`): pin what really happens; if it falls back, comment it as a bug and add it to the backlog
+- [x] Breaks on purpose: flip the 0.5 threshold
 **Files:** `src/editor/colorUtils.test.js` (+ `tasks/backlog.md` if a bug is found) · **Scope:** S
 
-## Checkpoint A: unit tests pass and fail when broken on purpose; commit
+**Results (2026-12-10):** 53 tests, all pass; whole suite 93 tests in 3.0 s. The validator returns `true`, or `null`/`false` (tests use truthy/falsy).
+- jsdom computes an unknown colour (`notacolor`, `''`) as `rgb(0, 0, 0)`, so it never reaches the fallback; the fallback is reached only through the alpha bug.
+- **Bug confirmed:** `rgba(…, 0.25)` and `transparent` (computed `rgba(0, 0, 0, 0)`) fail the parser's `\d\.\d` alpha, so they fall back. Checked in
+  Chrome on isometricks.com (read-only script): the same computed strings, and the same parser failures. Pinned as "KNOWN BUG", added to the backlog.
+- Breaks on purpose: flipped threshold → 10 failures; validator made case-sensitive → 2 failures (`#FFF`, `GOLD`); reverted.
+
+## Checkpoint A: unit tests pass and fail when broken on purpose; commit ✔
 
 ## Task 4: App.flow.test.jsx: sample drawing end to end
 - [ ] Helpers: `render()`, `click(el)`, `typeInto(input, value)`, `triangle(i)`, `toolbar(name)`, `drawnFaces()`, all through `act()`
