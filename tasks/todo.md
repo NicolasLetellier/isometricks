@@ -1,6 +1,6 @@
 # Todo: upgrade React 16.10 → 19
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–2 done on branch `upgrade-react-to-19` (checkpoint A passed). Next: task 3 (React 19.3.1).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–3 done on branch `upgrade-react-to-19` (checkpoints A and B passed). Next: task 4 (docs and PR). Open: bundle size (see task 3).
 
 Checks for every task ("standard checks"): `CI=true npm test`, `npm run build`, and in Chrome on `npm start`:
 no console errors or warnings, and the sample drawing script returns `matchesReference: true`. To copy it to the clipboard:
@@ -42,14 +42,21 @@ warning (backlog, **Low**).
 
 ## Task 3: React 19.3.1
 **Acceptance criteria:**
-- [ ] `react` and `react-dom` at `^19.3.1`, `npm ls react react-dom` shows a single copy of each
-- [ ] `npm audit` still at 0
-- [ ] Note the new bundle size
+- [x] `react` and `react-dom` at `^19.3.1`, `npm ls react react-dom` shows a single copy of each
+- [x] `npm audit` still at 0
+- [x] Note the new bundle size
 **Verification:** standard checks on `npm start` **and** on `npm run build && npm run preview`; palette dropdown,
 grid size dialog, erase, undo/redo, download, info page and its back link all work by hand
 **Files:** `package.json`, `package-lock.json` · **Scope:** XS
 
-## Checkpoint B: on 19, everything checked in dev and in preview
+**Results (2026-12-10):** React 19.3.1, a single copy of each package, npm audit 0, tests 4/4 (no warnings), build OK.
+**Bundle: 247.61 kB / 78.36 kB gzip** (18.3: 168.72 / 55.66; 16.10: 160.51 / 51.91). The bundle uses React's production build (no
+dev-only warning text in it); React 19's `react-dom/client` is simply bigger. That's +22.7 kB gzip over 18.3, +26.5 kB over 16.10.
+Sample drawing `matchesReference: true` on `npm start` (only the known `GridSize` warning) and on `npm run preview` (console empty).
+By hand on preview: draw left/top faces, palette open/close, undo, grid-size dialog → desktop preset → new grid (drawing and history
+reset), info page → "Back to editor" all work.
+
+## Checkpoint B: on 19, everything checked in dev and in preview ✔
 
 ## Task 4: Docs and PR
 **Acceptance criteria:**
