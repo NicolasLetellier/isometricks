@@ -8,7 +8,6 @@
   },
   "dependencies": {
     "file-saver": "^2.0.2",
-    "gh-pages": "^2.1.1",
     "react": "^16.10.0",
     "react-dom": "^16.10.0"
   },
@@ -22,6 +21,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
+    "gh-pages": "^6.3.0",
     "jsdom": "^31.0.1",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
