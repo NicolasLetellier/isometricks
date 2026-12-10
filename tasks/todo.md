@@ -1,6 +1,6 @@
 # Todo: upgrade gh-pages 2.1.1 → 6.3.0
 
-Status: plan approved 2026-12-10. Task 1 done on branch `upgrade-gh-pages-to-6`. Next: task 2 (dry run).
+Status: plan approved 2026-12-10. Tasks 1–2 done on branch `upgrade-gh-pages-to-6`. Next: task 3 (docs, then open the PR).
 
 ## Task 1: Upgrade gh-pages and move it to devDependencies
 **Acceptance criteria:**
@@ -13,17 +13,28 @@ Clean `npm ci` OK, `CI=true npm test` 4/4 pass, `npm run build` OK, `npx gh-page
 Instead of a browser check: every file in `build/` has the same git blob hash as the live `origin/master` tree,
 so visitors get exactly the same site.
 Also fixed the `tasks/backlog.md` header to match CLAUDE.md.
+
 **Verification:** `npm ci` from a clean `node_modules`, `CI=true npm test`, `npm run build`,
 `npx gh-pages --version`
 **Files:** `package.json`, `package-lock.json` · **Scope:** XS
 
 ## Task 2: Dry-run deploy without pushing
 **Acceptance criteria:**
-- [ ] `npm run build && npx gh-pages -b master -d build --no-push` succeeds, with **no DEP0170** warning
-- [ ] The commit in `node_modules/.cache/gh-pages/<repo>` contains exactly the files in `build/`, including
+- [x] `npm run build && npx gh-pages -b master -d build --no-push` succeeds, with **no DEP0170** warning
+- [x] The commit in `node_modules/.cache/gh-pages/<repo>` contains exactly the files in `build/`, including
       `CNAME` = `isometricks.com`, and nothing else (diff `git ls-tree -r --name-only HEAD` against `find build -type f`)
-- [ ] Its message is "Updates" and its parent is the current `origin/master`; `git ls-remote origin refs/heads/master` hasn't changed
-- [ ] Afterwards, clear the cache with `npx gh-pages-clean` so the dry-run commit can't be pushed later
+- [x] ~~Its message is "Updates" and its parent is the current `origin/master`~~ No commit was made (see below);
+      `git ls-remote origin refs/heads/master` hasn't changed
+- [x] Afterwards, clear the cache with `npx gh-pages-clean` so the dry-run commit can't be pushed later
+
+**Results (2026-12-10):** output: only `Published`, no warning. `master` stayed at `60422c7` (the 2026-12-09 deploy) before and
+after. The cache clone's HEAD is `60422c7` itself: 6.x only commits if `git diff-index --quiet HEAD` finds changes
+(`lib/git.js`), and `build/` is byte-identical to `master`, so there was nothing to commit. The tree has every
+`build/` file with the same blob hashes, including `CNAME` = `isometricks.com`, and no other files.
+`npx gh-pages-clean` removed the cache.
+**Effect on task 4:** while the app code doesn't change, the real deploy makes no new commit, so `master` and the
+live site stay exactly as they are. That deploy only proves that 6.x can clone, check and push with no
+DEP0170 warning, and the risk is close to zero.
 **Files:** none (commands only; record the results here) · **Scope:** XS
 
 ## Checkpoint A: PR ready
@@ -43,7 +54,8 @@ Also fixed the `tasks/backlog.md` header to match CLAUDE.md.
 ## Task 4: Production deploy (owner's explicit go-ahead required)
 **Acceptance criteria:**
 - [ ] Runbook steps 1–3 (note the rollback commit), 4 deploy, 5–8 checks all pass; no DEP0170 in the output
-- [ ] The new `master` commit has the same file set as the dry run
+- [ ] `master` is still `60422c7` (no new commit expected, see task 2) or, if `develop` changed the app in the meantime,
+      the new "Updates" commit has exactly the files in `build/`
 - [ ] If any check fails: runbook rollback (force push needs a second go-ahead)
 **Files:** none · **Scope:** XS
 
