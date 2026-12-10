@@ -1,6 +1,4 @@
 
-import React from 'react';
-
 import close from './close.svg';
 import './CloseDropdownButton.css';
 

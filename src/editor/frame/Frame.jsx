@@ -1,5 +1,4 @@
 
-import React from 'react';
 import TrianglesGrid from './TrianglesGrid';
 import { trianglesMapBuilder, calculateGridDimensions, TRIANGLE_EDGE_LENGTH } from './../gridUtils';
 import { gridContrastedGrey } from './../colorUtils';
