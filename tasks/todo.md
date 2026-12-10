@@ -1,6 +1,6 @@
 # Todo: focused tests for geometry and history
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–3 done on branch `add-focused-geometry-and-history-tests`. Checkpoint A passed. Next: task 4 (`App.flow.test.jsx`, sample drawing).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–4 done on branch `add-focused-geometry-and-history-tests`. Checkpoint A passed. Next: task 5 (history and editing tests).
 
 Granularity: one `describe` per function or behaviour, one `it` per case (`it.each` for case lists), so a failing test names the exact case.
 Standard checks for every task: `CI=true npm test` (all pass, no warnings, note the time), `npm run build`.
@@ -52,12 +52,18 @@ Standard checks for every task: `CI=true npm test` (all pass, no warnings, note 
 ## Checkpoint A: unit tests pass and fail when broken on purpose; commit ✔
 
 ## Task 4: App.flow.test.jsx: sample drawing end to end
-- [ ] Helpers: `render()`, `click(el)`, `typeInto(input, value)`, `triangle(i)`, `toolbar(name)`, `drawnFaces()`, all through `act()`
-- [ ] Replays the script, checking the drawn faces after **each step** (so a failure names the step): grid 8×6 → 112 triangles; left/top/right faces; palette colours for left, top, background; two more faces;
+- [x] Helpers: `render()`, `click(el)`, `typeInto(input, value)`, `triangle(i)`, `toolbar(name)`, `drawnFaces()`, all through `act()`
+- [x] Replays the script, checking the drawn faces after **each step** (so a failure names the step): grid 8×6 → 112 triangles; left/top/right faces; palette colours for left, top, background; two more faces;
       erase, undo, redo; download → `saveAs` called once with `SAMPLE_EXPORT` text and `isometricks.svg`
-- [ ] The Frame's `viewBox` attribute equals the export's `viewBox` (invariant: keep them in sync)
-- [ ] Breaks on purpose: shift only the Frame viewBox; change `faces*2+2`
+- [x] The Frame's `viewBox` attribute equals the export's `viewBox` (invariant: keep them in sync)
+- [x] Breaks on purpose: shift only the Frame viewBox; change `faces*2+2`
 **Files:** `src/App.flow.test.jsx` · **Scope:** M
+
+**Results (2026-12-10):** 2 tests, both pass on the first run: under jsdom, the replayed sample drawing exports the 872-byte CRA reference
+exactly, with the drawn faces checked after each step (grid, 3 faces, 3 colours, 2 faces, erase, undo, redo). No warnings in
+the output; the file runs in 2.2 s. The render happens in `beforeEach`, with a fresh `createRoot` per test. Helpers: `click`, `typeInto`,
+`toolbarButton`, `clickTriangle`, `drawnFaces`, `setGridSize`, `applyColour`, `exportedSvg`.
+- Breaks on purpose: Frame viewBox `/ 2` → `/ 4` fails the viewBox test; `faces*2+1` fails both tests; reverted.
 
 ## Task 5: App.flow.test.jsx: history and editing
 One `it` each, fresh render, small grid:
