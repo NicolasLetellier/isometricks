@@ -1,7 +1,8 @@
 # Backlog
 
 Future work, one line each, no plan yet. To start an item: write `SPEC.md` if needed, then
-`tasks/plan.md` and `tasks/todo.md`, and remove the line from here.
+`tasks/plan.md` and `tasks/todo.md`. The line stays here until the plan's wrap-up PR removes it
+(CLAUDE.md).
 
 - Upgrade React 16 → 18/19 (after the Vite migration; `ReactDOM.render` → `createRoot`; switch to the automatic JSX runtime and drop the classic-runtime settings in `vite.config.mjs`, which also ends the `react/jsx-runtime` warnings at dev start)
 - Add ESLint (CRA linted during dev; Vite doesn't)
