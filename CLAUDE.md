@@ -1,6 +1,6 @@
 # isometricks
 
-Browser isometric drawing tool (isometricks.com). React 19 hooks, Vite (Node ≥ 22.12), plain CSS per component.
+Browser isometric drawing tool (isometricks.com). React 19 hooks, Vite (Node ≥ 22.12, `.nvmrc`), plain CSS per component.
 
 ## Commands
 - `npm start` (Vite dev server) · `npm test` (Vitest + jsdom; `CI=true` runs once) · `npm run build` · `npm run preview`
