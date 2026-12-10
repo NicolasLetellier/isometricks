@@ -1,6 +1,6 @@
 # Todo: upgrade React 16.10 → 19
 
-Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Task 1 done on branch `upgrade-react-to-19`. Next: task 2 (automatic JSX runtime).
+Status: plan approved 2026-12-10 (decisions in `tasks/plan.md`). Tasks 1–2 done on branch `upgrade-react-to-19` (checkpoint A passed). Next: task 3 (React 19.3.1).
 
 Checks for every task ("standard checks"): `CI=true npm test`, `npm run build`, and in Chrome on `npm start`:
 no console errors or warnings, and the sample drawing script returns `matchesReference: true`. To copy it to the clipboard:
@@ -26,13 +26,19 @@ Bundle: 160.51 kB / 51.91 kB gzip (16.10) → 168.60 kB / 55.61 kB (18.3). Chrom
 
 ## Task 2: Automatic JSX runtime
 **Acceptance criteria:**
-- [ ] `vite.config.mjs`: remove `jsxRuntime: 'classic'` and the `optimizeDeps.rolldownOptions` workaround with its comments
-- [ ] The dev server starts without the `react/jsx-runtime` / `react/jsx-dev-runtime` warnings
-- [ ] (Owner decided: remove) bare `React` imports removed, hook imports kept, in a separate commit
+- [x] `vite.config.mjs`: remove `jsxRuntime: 'classic'` and the `optimizeDeps.rolldownOptions` workaround with its comments
+- [x] The dev server starts without the `react/jsx-runtime` / `react/jsx-dev-runtime` warnings
+- [x] (Owner decided: remove) bare `React` imports removed, hook imports kept, in a separate commit
 **Verification:** standard checks; `grep -rn "React\." src` finds nothing that depends on the removed imports
 **Files:** `vite.config.mjs` (+ up to 10 `.jsx` files) · **Scope:** S–M
 
-## Checkpoint A: on 18.3, console clean, sample drawing matches. Commit both tasks
+**Results (2026-12-10):** `vite.config.mjs` is down to `react()`, its `outDir` and the test settings. `vite --force` starts with no jsx-runtime
+warnings. Removed the bare `React` imports from 10 files (in a separate commit). Two files that were left with two blank lines at the
+top now have one, as before. No `React.` references are left in `src`. Tests 4/4, build OK (168.72 kB / 55.66 kB gzip).
+Chrome on `npm start`, after each of the two commits: sample drawing `matchesReference: true`. The only console message is the known `GridSize`
+warning (backlog, **Low**).
+
+## Checkpoint A: on 18.3, console clean, sample drawing matches. Commit both tasks ✔
 
 ## Task 3: React 19.3.1
 **Acceptance criteria:**
