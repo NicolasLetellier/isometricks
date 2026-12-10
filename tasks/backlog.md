@@ -7,7 +7,6 @@ Future work, one line each, no plan yet. To start an item: write `SPEC.md` if ne
 Priority: a line can start with **High:** or **Low:**; a line without a mark is normal priority.
 Pick the next item from the highest priority first.
 
-- Upgrade React 16 → 18/19 (after the Vite migration; `ReactDOM.render` → `createRoot`; switch to the automatic JSX runtime and drop the classic-runtime settings in `vite.config.mjs`, which also ends the `react/jsx-runtime` warnings at dev start)
 - Add ESLint (CRA linted during dev; Vite doesn't)
 - Consider deploying with a GitHub Actions workflow instead of `gh-pages` → `master` (changes the repo's Pages settings)
 - Add focused tests for geometry and history (exact face `points` strings, half-faces at grid edges, `calculateGridDimensions`, Frame and export viewBox in sync, duplicate face replaced, erase, undo/redo cutting forward history, grid change resetting history, face recolouring, `colorUtils`), no new dependency needed

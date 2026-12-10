@@ -70,3 +70,12 @@ After each step (18.3, automatic runtime, removing the imports, 19.3):
 
 For 19.3, also by hand on `npm run preview`: drawing faces, palette open/close, undo, grid-size dialog →
 desktop preset (drawing and history reset), info page and "Back to editor".
+
+## Production deploy (2026-12-10, after merging #23)
+- Runbook in 0001: steps 1–3 passed (rollback target `60422c7`). `npm run deploy` printed only
+  `Published`, with no warning. It created `master` commit `9f1bed6` "Updates", whose tree is
+  byte-identical to `build/`. Only the JS file and `index.html` changed.
+- Live checks once Pages had built `9f1bed6`: every main page and file returns 200, the live `index.html` and JS
+  match the build byte for byte, and the Pages settings are unchanged (isometricks.com, HTTPS enforced, `master` `/`).
+  In Chrome on https://isometricks.com, the sample drawing returns `matchesReference: true`, the info page's
+  "Back to editor" link works, and the console is empty. No rollback was needed.
