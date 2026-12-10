@@ -2,7 +2,6 @@
   "name": "isometricks",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://isometricks.com",
   "engines": {
     "node": ">=22.12"
   },
