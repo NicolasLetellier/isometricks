@@ -1,6 +1,6 @@
 # Todo: upgrade gh-pages 2.1.1 → 6.3.0
 
-Status: plan approved 2026-12-10. Tasks 1–2 done on branch `upgrade-gh-pages-to-6`. Next: task 3 (docs, then open the PR).
+Status: plan approved 2026-12-10. Tasks 1–3 done; PR open against `develop` from `upgrade-gh-pages-to-6`. Next: owner reviews and merges (checkpoint B), then task 4.
 
 ## Task 1: Upgrade gh-pages and move it to devDependencies
 **Acceptance criteria:**
@@ -42,11 +42,11 @@ DEP0170 warning, and the risk is close to zero.
 
 ## Task 3: Docs in the same PR
 **Acceptance criteria:**
-- [ ] ADR 0001 runbook: "`gh-pages` 2.1.1" → 6.x in step 4, and add "no DEP0170 warning" as a check
-- [ ] New `docs/decisions/0002-upgrade-gh-pages-to-6.md`: why it was upgraded (audit, DEP0170), why we went straight to 6.x,
+- [x] ADR 0001 runbook: "`gh-pages` 2.1.1" → 6.x in step 4, and add "no DEP0170 warning" as a check
+- [x] New `docs/decisions/0002-upgrade-gh-pages-to-6.md`: why it was upgraded (audit, DEP0170), why we went straight to 6.x,
       why devDependencies, how it was checked (dry run)
-- [ ] CLAUDE.md still correct (deploy command unchanged, so probably no edit needed)
-- [ ] Open the PR against `develop`
+- [x] CLAUDE.md still correct (checked: no edit needed). ADR 0001's historical mentions of 2.1.1 (Decision, Consequences) are left as they were
+- [x] Open the PR against `develop`
 **Files:** `docs/decisions/0001-…md`, `docs/decisions/0002-…md` · **Scope:** S
 
 ## Checkpoint B: PR reviewed and merged by the owner; delete the branch locally and on GitHub, then pull `develop`
