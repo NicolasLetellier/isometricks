@@ -68,3 +68,4 @@ See `tasks/todo.md`.
 2. Go to React 19 (18.3 is only a stop to check for warnings).
 3. Deploy right after the PR is merged.
 4. Plan approved, including the React upgrade (CLAUDE.md asks for approval).
+5. (After task 3) React 19's bundle size (+26.5 kB gzip over 16.10) is acceptable; StrictMode goes to the backlog (normal priority).
